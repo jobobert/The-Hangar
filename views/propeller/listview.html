@@ -1,43 +1,45 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('propeller', 48)}} Propellers</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         {{=db.propeller.item.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.propeller.model.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if propellers:}}
 {{for propeller in propellers:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">
-        {{=propeller.item}}
+        <span class="th-row-name">{{=propeller.item}}</span>
     </div>
     <div class="col">
-        {{=propeller.model.name}}
+        {{=propeller.model.name if propeller.model else ''}}
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('model', 'index', [propeller.model])}}
         {{=deleteItemButton('propeller', propeller.id)}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No propellers found {{=newButton('propeller', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('propeller', 'update', '')}}

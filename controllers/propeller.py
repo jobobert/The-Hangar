@@ -6,8 +6,6 @@ def rendercard():
 
     si_query = db(db.propeller.model == model_id)
 
-    si_count = si_query.count() 
-
     fields = ['item']
     addform = SQLFORM(db.propeller, fields=fields, formstyle='bootstrap4_inline', submit_button='Add')
     disable_autocomplete(addform)
@@ -29,6 +27,8 @@ def rendercard():
     elif deleteform.errors:
         response.flash = "Removal Failure"
 
+    # After the forms above, which may have added or removed one.
+    si_count = si_query.count()
     items = si_query.select()
 
     return dict(items=items, model_id=model_id, item_count=si_count, addform=addform, deleteform=deleteform)

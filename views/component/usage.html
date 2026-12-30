@@ -1,24 +1,26 @@
 {{extend 'layout.html'}}
 
-<ul class="nav nav-tabs mb-2">
-    {{for t in types:}}
-    <li class="nav-item">
-        <a class="nav-link {{=' active ' if requestedtype == t else ''}}"
-           href="{{=URL('component', 'usage', vars=(dict(c=t, g=groupby) if groupby == 'model' else dict(c=t)))}}">{{=t}}</a>
-    </li>
-    {{pass}}
-</ul>
+<div class="th-list-head">
+    <h2>{{=controller_icon('component', 48)}} {{=requestedtype}} Usage</h2>
+</div>
 
-<div class="mb-3">
+<div class="th-chips">
+    {{for t in types:}}
+    <a class="th-chip{{=' active' if requestedtype == t else ''}}"
+       href="{{=URL('component', 'usage', vars=(dict(c=t, g=groupby) if groupby == 'model' else dict(c=t)))}}">{{=t}}</a>
+    {{pass}}
+</div>
+
+<div class="btn-group mb-3">
     <a href="{{=URL('component', 'usage', vars=dict(c=requestedtype))}}"
-       class="btn btn-sm {{='btn-success' if groupby == 'component' else 'btn-outline-secondary'}}">By Component</a>
+       class="btn btn-sm btn-outline-secondary{{=' active' if groupby == 'component' else ''}}">By Component</a>
     <a href="{{=URL('component', 'usage', vars=dict(c=requestedtype, g='model'))}}"
-       class="btn btn-sm {{='btn-success' if groupby == 'model' else 'btn-outline-secondary'}}">By Model</a>
+       class="btn btn-sm btn-outline-secondary{{=' active' if groupby == 'model' else ''}}">By Model</a>
 </div>
 
 {{if filter_specs:}}
 <div class="mb-2">
-    <button class="btn btn-sm {{='btn-success' if filter_active else 'btn-outline-secondary'}}"
+    <button class="btn btn-sm btn-outline-secondary{{=' active' if filter_active else ''}}"
             data-toggle="collapse" data-target="#usage-filters">
         Filters{{=' \u2713' if filter_active else ''}}</button>
     {{if filter_active:}}
@@ -28,7 +30,7 @@
 </div>
 <div id="usage-filters" class="collapse{{=' show' if filter_active else ''}}">
     <form method="GET" action="{{=URL('component','usage')}}"
-          class="p-2 mb-3 border rounded" style="background:#f8f9fa;">
+          class="filterform mb-3">
         <input type="hidden" name="c" value="{{=requestedtype}}">
         <input type="hidden" name="g" value="{{=groupby}}">
         <div class="d-flex flex-wrap align-items-end">
@@ -70,7 +72,6 @@
 </div>
 {{pass}}
 
-<h2>{{=controller_icon('component', 48)}} {{=requestedtype}} Usage</h2>
 
 {{if not requestedtype:}}
 <div class="text-muted mt-4 ml-2">Choose a component type above.</div>
@@ -80,10 +81,10 @@
 
 {{elif groupby == 'component':}}
 {{# --- By Component: one card per component, models listed inside --- }}
-<div class="row">
+<div class="th-usage">
 {{for grp in groups:}}
 {{comp = grp['component']}}
-<div class="col-12 col-md-6 mb-3"><div class="card mb-3">
+<div class="card">
     <div class="card-header d-flex align-items-center">
         {{=thumbIMG(comp.img, 32)}}
         <div>
@@ -97,14 +98,14 @@
         {{for entry in grp['entries']:}}
         {{model = entry['model']}}
         {{mc = entry['mc']}}
-        <li class="list-group-item py-1">
+        <li class="list-group-item py-2">
             <div class="d-flex align-items-center">
                 {{=thumbIMG(model.img, 28)}}
                 <div>
                     <a href="{{=URL('model','index',args=model.id,extension='html')}}">{{=model.name}}</a>
-                    <span class="badge badge-secondary ml-1" style="font-size:0.7em;">{{=model.modelstate.name if model.modelstate else ''}}</span>
+                    <span class="badge badge-secondary ml-1">{{=model.modelstate.name if model.modelstate else ''}}</span>
                     {{if mc.purpose:}}
-                    <small class="text-muted ml-1">— {{=mc.purpose}}</small>
+                    <small class="text-muted ml-1">{{=mc.purpose}}</small>
                     {{pass}}
                     {{if mc.channel:}}
                     <small class="text-muted ml-1">ch{{=mc.channel}}</small>
@@ -114,28 +115,28 @@
         </li>
         {{pass}}
     </ul>
-</div></div>
+</div>
 {{pass}}
 </div>
 
 {{else:}}
 {{# --- By Model: one card per model, components listed inside --- }}
-<div class="row">
+<div class="th-usage">
 {{for grp in groups:}}
 {{model = grp['model']}}
-<div class="col-12 col-md-6 mb-3"><div class="card mb-3">
+<div class="card">
     <div class="card-header d-flex align-items-center">
         {{=thumbIMG(model.img, 32)}}
         <div>
             <strong><a href="{{=URL('model','index',args=model.id,extension='html')}}">{{=model.name}}</a></strong>
-            <span class="badge badge-secondary ml-1" style="font-size:0.7em;">{{=model.modelstate.name if model.modelstate else ''}}</span>
+            <span class="badge badge-secondary ml-1">{{=model.modelstate.name if model.modelstate else ''}}</span>
         </div>
     </div>
     <ul class="list-group list-group-flush">
         {{for entry in grp['entries']:}}
         {{comp = entry['component']}}
         {{mc = entry['mc']}}
-        <li class="list-group-item py-1">
+        <li class="list-group-item py-2">
             <div class="d-flex align-items-center">
                 {{=thumbIMG(comp.img, 28)}}
                 <div>
@@ -145,7 +146,7 @@
                     {{pass}}
                     {{if mc.purpose or mc.channel:}}
                     <div>
-                        {{if mc.purpose:}}<small class="text-muted">— {{=mc.purpose}}</small>{{pass}}
+                        {{if mc.purpose:}}<small class="text-muted">{{=mc.purpose}}</small>{{pass}}
                         {{if mc.channel:}}<small class="text-muted ml-1">ch{{=mc.channel}}</small>{{pass}}
                     </div>
                     {{pass}}
@@ -154,7 +155,7 @@
         </li>
         {{pass}}
     </ul>
-</div></div>
+</div>
 {{pass}}
 </div>
 {{pass}}

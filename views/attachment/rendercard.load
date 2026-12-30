@@ -10,7 +10,7 @@
 </ul>
 {{pass}}
 {{else:}}
-<div class="card">
+<div class="card{{=card_empty(attachment_count, form)}}">
     <div class="card-header">
         <h5 class="card-title"><span class="card-icon">{{=controller_icon('attachment', 25)}}</span>{{=attachment_count}} Attachments</h5>
     </div>

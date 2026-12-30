@@ -1,32 +1,33 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('tag', 48)}} Component Types</h2>
         <a href="{{=URL('admin', 'index')}}" class="btn btn-sm btn-outline-secondary mb-2">&larr; Admin</a>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">Type</div>
-    <div class="col-1 th-listview-header">In Use</div>
-    <div class="col-2 th-listview-header">Diagram Shape</div>
-    <div class="col-1 th-listview-header">Sort</div>
-    <div class="col-1 th-listview-header">System</div>
-    <div class="col-3 th-listview-header">Actions</div>
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">Type</div>
+    <div class="col-1">In Use</div>
+    <div class="col-2 d-none d-md-block">Diagram Shape</div>
+    <div class="col-1 d-none d-md-block">Sort</div>
+    <div class="col-1 d-none d-md-block">System</div>
+    <div class="th-actions">Actions</div>
 </div>
 
 {{if rows_with_counts:}}
 {{for row, count in rows_with_counts:}}
-<div class="row border-bottom my-2 align-items-center">
+<div class="row th-row">
     <div class="col">{{=row.name}}</div>
     <div class="col-1">{{=count if count else XML('&mdash;')}}</div>
-    <div class="col-2"><small class="text-muted">{{=row.diagram_shape or XML('&mdash;')}}</small></div>
-    <div class="col-1">{{=row.sort_order}}</div>
-    <div class="col-1">
+    <div class="col-2 d-none d-md-block"><small class="text-muted">{{=row.diagram_shape or XML('&mdash;')}}</small></div>
+    <div class="col-1 d-none d-md-block">{{=row.sort_order}}</div>
+    <div class="col-1 d-none d-md-block">
         {{if row.is_system:}}<span class="badge badge-warning">system</span>{{else:}}{{=XML('&mdash;')}}{{pass}}
     </div>
-    <div class="col-3">
+    <div class="th-actions">
         {{=editButton('admin', 'componenttype_update', [row.id])}}
         {{if not row.is_system:}}
         {{=deleteButton('admin', 'componenttype_delete', [row.id])}}
@@ -35,11 +36,12 @@
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No component types found.</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
-    <a href="{{=URL('admin', 'componenttype_update')}}" class="btn btn-success">+ Add Type</a>
+    <a href="{{=URL('admin', 'componenttype_update')}}" class="btn btn-primary">+ Add Type</a>
 </div>

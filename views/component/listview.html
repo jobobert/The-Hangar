@@ -9,28 +9,30 @@
 </style>
 {{end}}
 
-<ul class="nav nav-tabs mb-2">
+<div class="th-list-head">
+    <h2>{{=controller_icon('component', 48)}} {{=requestedtype}} Components</h2>
+</div>
+
+<div class="th-chips">
     {{for t in types:}}
-    <li class="nav-item">
-        <a class="nav-link {{=' active ' if active == t else ''}}"
-           href="{{=URL('component', 'listview', vars=(dict(c=t, a='1') if available else dict(c=t)))}}">{{=t}}</a>
-    </li>
+    <a class="th-chip{{=' active' if active == t else ''}}"
+       href="{{=URL('component', 'listview', vars=(dict(c=t, a='1') if available else dict(c=t)))}}">{{=t}}</a>
     {{pass}}
-</ul>
+</div>
 
 <div class="mb-2">
 {{if available:}}
 <a href="{{=URL('component', 'listview', vars=dict(c=requestedtype))}}"
-   class="btn btn-sm btn-success">&#10003; Available Only &mdash; Show All</a>
+   class="btn btn-sm btn-outline-secondary active">&#10003; Available Only &mdash; Show All</a>
 {{else:}}
 <a href="{{=URL('component', 'listview', vars=dict(c=requestedtype, a='1'))}}"
    class="btn btn-sm btn-outline-secondary">Show Available Only</a>
 {{pass}}
 </div>
 
-<h2>{{=controller_icon('component', 48)}} {{=requestedtype}} Components</h2>
 
 {{if rows:}}
+<div class="th-list th-list-table">
 <table id="component-list" class="table table-sm table-hover component-table">
 <thead><tr>
     {{for fname, flabel in col_defs:}}
@@ -45,7 +47,7 @@
 <tr>
     {{for fname, flabel in col_defs:}}
     {{if fname == 'img':}}
-    <td>{{=db.component.img.represent(row.img, row)}}</td>
+    <td>{{=thumbIMG(row.img, 44, 'th-thumb')}}</td>
     {{elif fname == 'name':}}
     <td class="col-name"><a href="{{=URL('component', 'index', args=[row.id])}}">{{=row.name}}</a></td>
     {{else:}}
@@ -54,7 +56,7 @@
     {{pass}}
     <td class="text-center">{{=row.get_usedcount()}}</td>
     <td class="text-center"><strong>{{=row.get_remainingcount()}}</strong></td>
-    <td class="col-btns">
+    <td class="col-btns th-table-actions">
         {{=viewButton('component', 'index', [row.id])}}
         {{=editButton('component', 'update', [row.id])}}
         {{=plusButton('component', 'addcount', [row.id])}}
@@ -64,6 +66,7 @@
 {{pass}}
 </tbody>
 </table>
+</div>
 {{elif requestedtype:}}
 <p class="text-muted">No components found.</p>
 {{else:}}

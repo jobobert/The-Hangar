@@ -74,6 +74,23 @@ MODEL_FIELD_GROUPS = [
     ]),
 ]
 
+# Model types each attr_ prefix is meant for. The model page greys out values
+# set for another type, and leads its Attributes pop-up with the right groups.
+ATTR_PREFIX_TYPES = {
+    'attr_plane_':        ('Airplane',),
+    'attr_rocket_':       ('Rocket',),
+    'attr_boat_':         ('Boat', 'Submarine'),
+    'attr_sub_':          ('Submarine',),
+    'attr_copter_':       ('Helicopter', 'Autogyro'),
+    'attr_multi_':        ('Multirotor',),
+    'attr_robot_':        ('Robot',),
+    'attr_experimental_': ('Experimental',),
+    'attr_train_':        ('Train',),
+    'attr_car_':          ('Car',),
+    'attr_radio_':        ('HAM Radio',),
+    'attr_antenna_':      ('Antenna',),
+}
+
 
 ###############################################
 ## SHARED MODEL HELPERS
@@ -91,6 +108,29 @@ def model_hidden_fields(model):
     """Model fields hidden for this model's type or category."""
     return (set(modeltype_hide_attribs.get(model.modeltype, [])) |
             set(modelcategory_hide_attribs.get(model.modelcategory, [])))
+
+
+def model_attribute_groups(model, exclude=()):
+    """attr_ fields for the model page's Attributes pop-up, as two lists of
+    (group title, [field]): the ones that matter for this model, then the rest.
+
+    A group matters if it is general, is meant for this model type, or already
+    has a value. The hide rules alone do not narrow it: by default most types
+    hide only a handful of fields.
+    """
+    skip = model_hidden_fields(model) | set(exclude)
+    main, more = [], []
+    for title, fields in MODEL_FIELD_GROUPS:
+        fields = [f for f in fields if f.startswith('attr_') and f in db.model.fields and f not in skip]
+        if not fields:
+            continue
+        prefixes = [types for prefix, types in ATTR_PREFIX_TYPES.items()
+                    if any(f.startswith(prefix) for f in fields)]
+        relevant = (title in ('General', 'Physical')
+                    or any(model.modeltype in types for types in prefixes)
+                    or any(model[f] for f in fields))
+        (main if relevant else more).append((title, fields))
+    return main, more
 
 
 def model_switch_list(model_id):

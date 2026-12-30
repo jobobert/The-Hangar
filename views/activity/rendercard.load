@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card{{=card_empty(get_activitycount, form)}}">
     <div class="card-header">
         <h5 class="card-title"><span class="card-icon">{{=controller_icon('activity', 25)}}</span>{{=get_activitycount}} Activities</h5>
     </div>

@@ -1,57 +1,58 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('activity', 48)}} Activities</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         {{=db.activity.activitydate.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="col d-none d-sm-block">
         {{=db.activity.model.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.activity.activitytype.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.activity.activitylocation.label}}
     </div>
-    <div class="col-12 col-sm-4 th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if activities:}}
 {{for activity in activities:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">
-        {{=activity.activitydate}}
+        <span class="text-nowrap">{{=activity.activitydate}}</span>
     </div>
-    <div class="col text-truncate">
-        {{=activity.model.name if activity.model else 'None'}}
+    <div class="col d-none d-sm-block text-truncate">
+        {{=activity.model.name if activity.model else ''}}
     </div>
     <div class="col">
-        {{=activity_label(activity)}}
+        {{=A(activity_label(activity), _href=URL('activity', 'index', args=[activity.id]), _class='th-row-name')}}
+        <div class="th-row-note d-sm-none">{{=activity.model.name if activity.model else ''}}</div>
     </div>
     <div class="col d-none d-md-block">
-        {{=activity.activitylocation}}
+        {{=activity.activitylocation or ''}}
     </div>
-    <div class="col-12 col-sm-4">
+    <div class="th-actions">
         {{=viewButton('activity', 'index', [activity.id])}}
         {{=editButton('activity', 'update', [activity.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No activities found {{=newButton('activity', 'update', '')}}</div>
 </div>
 {{pass}}
-
-<div class="row mb-5"></div>
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('activity', 'update', '')}}

@@ -2,40 +2,42 @@
 
 {{lasttype = None}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('hardware', 48)}} Hardware</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">{{=db.hardware.hardwaretype.label}}</div>
-    <div class="col th-listview-header">{{=db.hardware.diameter.label}} / {{=db.hardware.length_mm.label}}</div>
-    <div class="col th-listview-header">{{=db.hardware.purpose.label}}</div>
-    <div class="col th-listview-header">Actions</div>
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">{{=db.hardware.hardwaretype.label}}</div>
+    <div class="col">{{=db.hardware.diameter.label}} / {{=db.hardware.length_mm.label}}</div>
+    <div class="col">{{=db.hardware.purpose.label}}</div>
+    <div class="th-actions">Actions</div>
 </div>
 
 {{if hardware:}}
 {{for hw in hardware:}}
 {{if hw.hardwaretype != lasttype:}}
 {{lasttype = hw.hardwaretype}}
-<div class="row th-listview-subheader my-2">{{=hw.hardwaretype}}</div>
+<div class="th-row-group">{{=hw.hardwaretype}}</div>
 {{pass}}
-<div class="row border-bottom my-2">
-    <div class="col">{{=hw.diameter}}</div>
-    <div class="col">{{=hw.length_mm}}</div>
-    <div class="col">{{=hw.purpose}}</div>
-    <div class="col">
+<div class="row th-row">
+    <div class="col">{{=A(hw.diameter or '(no size)', _href=URL('hardware', 'index', args=[hw.id]), _class='th-row-name')}}</div>
+    <div class="col">{{=hw.length_mm or ''}}</div>
+    <div class="col">{{=hw.purpose or ''}}</div>
+    <div class="th-actions">
         {{=viewButton('hardware', 'index', [hw.id])}}
         {{=editButton('hardware', 'update', [hw.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No hardware found {{=newButton('hardware', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('hardware', 'update', '')}}

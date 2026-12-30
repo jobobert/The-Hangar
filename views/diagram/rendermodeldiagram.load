@@ -42,7 +42,7 @@
     (function () {
         // Saved text is rendered verbatim — a legacy undirected `graph`/`--`
         // document and a generated `digraph`/`->` one both render as-is.
-        const dotGraph = `{{=XML(dot)}}`;
+        const dotGraph = `{{=XML(dot or '')}}`;
         const container = document.getElementById("graph-container");
 
         if (dotGraph.trim()) {

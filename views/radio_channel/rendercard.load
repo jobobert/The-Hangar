@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card{{=card_empty(ch_count, newform)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;">
             <span class="card-icon">{{=controller_icon('radio channel', 25)}}</span>{{=ch_count}} Radio Channels

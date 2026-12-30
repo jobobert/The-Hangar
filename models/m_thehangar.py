@@ -27,6 +27,8 @@ def splitColumn(size:int):
 
 def makeFormSubmitbutton(form):
     if form.custom.submit:
+        if form.custom.submit['_value'] == 'Submit':
+            form.custom.submit['_value'] = 'Save changes'
         return(DIV(form.custom.submit, _class='d-inline-block ml-2'))
     else:
         return ''
@@ -205,9 +207,8 @@ def makeFormField(form, fieldname:str, fieldType:FormFieldType, columns:int = 0,
 
     if fieldType == FormFieldType.COLUMNS:
         output = DIV(
-            theComment if isCheckbox else theLabel,
-            theInput,
-            theLabel if isCheckbox else theComment,
+            DIV(theInput, theLabel, _class='th-check') if isCheckbox else CAT(theLabel, theInput),
+            theComment,
             _class=f'{"col" if col1 == 0 else f"col-sm-{col1}"} {divClass}'
         ) + (DIV(
             theConverterLabel if theConverterLabel else "",
@@ -503,15 +504,49 @@ def AttachPopup(attachment):
         )
     return ""
 
-def renderModal(modal_id, title, form, label='New'):
+def renderModal(modal_id, title, form, label='New', body=None, button_class='card-link th-new-link btn btn-link'):
+    """A button plus the pop-up it opens.
+
+    body, when given, is shown instead of the form's own markup (see
+    sectionFormBody). If the form came back with errors the pop-up opens by
+    itself, so the messages are not hidden behind a closed pop-up.
+    """
+    reopen = ''
+    if getattr(form, 'errors', None):
+        reopen = f'<script>document.getElementById("{modal_id}").showPopover();</script>'
     return XML(
-        f'<button type="button" class="card-link th-new-link btn btn-link"'
+        f'<button type="button" class="{button_class}"'
         f' popovertarget="{modal_id}">{label}</button>'
         f'<div id="{modal_id}" popover="manual" class="th-modal">'
         f'<button type="button" popovertarget="{modal_id}" popovertargetaction="hide"'
         f' class="btn btn-sm btn-outline-secondary th-modal-close">&#x2715; Close</button>'
-        f'<h5>{title}</h5>{str(form)}</div>'
+        f'<h5>{title}</h5>{str(form if body is None else body)}</div>{reopen}'
     )
+
+def sectionFormBody(form, groups, more=()):
+    """Lay out a form for renderModal with makeFormField.
+
+    groups and more are lists of (title or None, [fieldname]); more starts
+    folded, unless one of its fields has an error.
+    """
+    def block(title, fields):
+        return DIV(H6(title, _class='th-form-group') if title else '',
+                   DIV(*[makeFormField(form, f, FormFieldType.COLUMNS, columns=6) for f in fields],
+                       _class='row'))
+    parts = [block(t, f) for t, f in groups]
+    if more:
+        attrs = {'_class': 'th-form-more'}
+        if any(f in form.errors for _t, fields in more for f in fields):
+            attrs['_open'] = 'open'
+        parts.append(TAG.details(TAG.summary('More attributes'), *[block(t, f) for t, f in more], **attrs))
+    form.custom.submit['_value'] = 'Save changes'
+    form.custom.submit['_class'] = 'btn btn-primary'
+    return CAT(form.custom.begin, *parts, DIV(form.custom.submit, _class='th-form-actions'), form.custom.end)
+
+def card_empty(content, *forms):
+    """Class that folds a model page card down to its header when it has nothing
+    in it. A card whose form has errors stays open."""
+    return '' if content or any(f and f.errors for f in forms) else ' is-empty'
 
 def ConvertMeasurementField(table, row, FieldName, separator=" | "):
     if not hasattr(db[table][FieldName], "extra"):
@@ -680,7 +715,7 @@ def deleteItemButton(table, row_id, size=24):
                        [table, row_id], 'btn btn-danger')
 
 def newButton(controller, action, args, size=24):
-    return _makeButton('Create', controller, action, args, 'btn btn-success')
+    return _makeButton('Create', controller, action, args, 'btn btn-primary')
 
 ######################################################
 ## THUMBNAILS

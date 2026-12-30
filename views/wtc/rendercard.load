@@ -1,5 +1,5 @@
 
-<div class="card">
+<div class="card{{=card_empty(wtcs, addform, newform)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;"><span class="card-icon">{{=controller_icon('wtc', 25)}}</span>Water Tight Cylinder</h5>
 

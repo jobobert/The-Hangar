@@ -1,183 +1,235 @@
 {{extend 'layout.html'}}
-{{cat = model.modelcategory}}
-{{cat_css = cat.lower().replace('-', '')}}
+{{
+cat = model.modelcategory
+final_controllers = model_card_controllers(model)
+dynamic = cat == 'Dynamic'
+spinner = lambda label: DIV(IMG(_src=URL('static', 'images/waiting.gif')), label)
+card = lambda controller, view, label, *extra: LOAD(controller, view, args=[model.id] + list(extra), ajax_trap=True, content=spinner(label))
+is_mobile = request.user_agent().is_mobile
 
-<div class="row ml-2">
-    <div class="btn-toolbar" role="toolbar">
-        <div class="btn-group mb-1 mr-2" role="group">
-            <a class="btn btn-outline-primary" href="{{=URL('model','update',args=model.id,extension='html')}}">Edit</a>
-            {{=LOAD('model','selected.load', args=[model.id], ajax=True, content='...')}}
+# (id, title, [(wide, html), ...]) -- a section with no cards is left out,
+# and so is its entry in the jump menu.
+sections = []
+}}
+
+<div class="model-hero">
+    <div class="model-hero-in">
+        <div class="model-hero-text">
+            <span class="model-state modelstate_bg_{{=model.modelstate}}">{{=model.modelstate.name if model.modelstate else 'Unknown'}}</span>
+            {{if model.selected:}}<span class="model-state model-state-plain">Selected</span>{{pass}}
+            <h1>{{=model.name}}</h1>
+            {{if model.description:}}<p class="lead">{{=model.description}}</p>{{pass}}
+
+            <div class="model-actions">
+                {{=renderModal('summarymodal', 'Edit summary', summary_form, label='Edit', body=summary_body, button_class='btn btn-primary')}}
+                {{=LOAD('model','selected.load', args=[model.id], ajax=True, content='...')}}
+                <a class="btn btn-outline-secondary" href="{{=URL('activity', 'addactivity', args=[model.id])}}">Add Event</a>
+                {{if dynamic:}}<a class="btn btn-outline-secondary" href="{{=URL('model', 'addflighttime', args=[model.id])}}">Add Flight Time</a>{{pass}}
+                <a class="btn btn-outline-secondary" href="{{=URL('activity','modelactivities', args=model.id)}}">Show Events</a>
+                <a class="btn btn-outline-secondary" href="{{=URL('model', 'printcard', args=[model.id])}}">Card</a>
+                <a class="btn btn-outline-secondary" href="{{=URL('model', 'export', args=[model.id])}}">Export</a>
+                <a class="btn btn-outline-secondary" href="{{=URL('model', 'retire', args=[model.id])}}">Retire</a>
+            </div>
+
+            {{
+            facts = [('Type', model.modeltype), ('Category', cat), ('Subject', model.subjecttype), ('Origin', model.modelorigin)]
+            if dynamic: facts += [('Control', model.controltype), ('Size', model.get_major_dimension()), ('Transmitter', (model.transmitter.nickname or model.transmitter.name) if model.transmitter else None)]
+            if model.manufacturer: facts.append((db.model.manufacturer.label, model.manufacturer))
+            if cat == 'Static': facts += [(db.model.kitnumber.label, model.kitnumber), (db.model.kitlocation.label, model.kitlocation)]
+            if model.haveplans: facts.append(('Plans', 'Yes'))
+            if model.havekit: facts.append(('Kit', 'Yes'))
+            }}
+            <dl class="model-facts">
+                {{for label, value in facts:}}{{if value and value != '---':}}
+                <div><dt>{{=label}}</dt><dd>{{=value}}</dd></div>
+                {{pass}}{{pass}}
+            </dl>
         </div>
-        <div class="btn-group mb-1 mr-2" role="group">
-            <a class=" btn btn-outline-secondary" href="{{=URL('activity','modelactivities', args=model.id)}}">Show
-                Events</a>
-            <a class="btn btn-outline-secondary" href="{{=URL('activity', 'addactivity', args=[model.id])}}">Add
-                Event</a>
+        <div class="model-photo">
+            <img src="{{=URL('default', 'download', args=model.img)}}" alt="{{=model.name}}">
+            {{=renderModal('photomodal', 'Photo', photo_form, label='Change photo', button_class='btn btn-outline-secondary btn-sm')}}
         </div>
-        {{if cat == 'Dynamic':}}
-        <div class="btn-group mb-1 mr-2" role="group">
-            <a class="btn btn-outline-secondary" href="{{=URL('model', 'addflighttime', args=[model.id])}}">Add Flight
-                Time</a>
-        </div>
-        {{pass}}
-        <div><a class="btn btn-outline-primary" href="{{=URL('model', 'retire', args=[model.id])}}">Retire</a></div>
-        <div><a class="btn btn-outline-primary" href="{{=URL('model', 'printcard', args=[model.id])}}">Card</a></div>
-        <div><a class="btn btn-outline-primary" href="{{=URL('model', 'export', args=[model.id])}}">Export</a></div>
     </div>
 </div>
-</div>
+
+<div class="model-page">
 
 {{if db(db.switch.model == model.id).count() > 0 and not _migration_applied(f'model_switch_migrated_{model.id}'):}}
-<div class="row ml-2 mb-2">
-    <div class="col-12">
-        <div class="alert alert-warning d-flex align-items-center justify-content-between mb-0" role="alert">
-            <span>This model has legacy switch data that can be migrated to the new switch system.</span>
-            <a href="{{=URL('switch','migrate_model_switches',args=[model.id])}}" class="btn btn-sm btn-warning ml-3">Migrate Switches</a>
-        </div>
-    </div>
+<div class="alert alert-warning d-flex align-items-center justify-content-between" role="alert">
+    <span>This model has legacy switch data that can be migrated to the new switch system.</span>
+    <a href="{{=URL('switch','migrate_model_switches',args=[model.id])}}" class="btn btn-sm btn-warning ml-3">Migrate Switches</a>
 </div>
 {{pass}}
 
 {{if model.diagram and not _migration_applied(f'model_diagram_migrated_{model.id}'):}}
-<div class="row ml-2 mb-2">
-    <div class="col-12">
-        <div class="alert alert-info d-flex align-items-center justify-content-between mb-0" role="alert">
-            <span>This model has a wiring diagram that has not been reviewed in the current editor.</span>
-            <a href="{{=URL('diagram','migrate_model_diagram',args=[model.id])}}" class="btn btn-sm btn-info ml-3">Review Diagram</a>
-        </div>
-    </div>
+<div class="alert alert-info d-flex align-items-center justify-content-between" role="alert">
+    <span>This model has a wiring diagram that has not been reviewed in the current editor.</span>
+    <a href="{{=URL('diagram','migrate_model_diagram',args=[model.id])}}" class="btn btn-sm btn-primary ml-3">Review Diagram</a>
 </div>
 {{pass}}
 
-<div class="row mb-3 ml-2 no-print">
-    <div class=" col-sm-12">
-        {{=LOAD('model','flowchart.load', args=[model.id], ajax=True, content='Loading Flowchart..')}}
-    </div>
+<div class="no-print">
+    {{=LOAD('model','flowchart.load', args=[model.id], ajax=True, content='Loading Flowchart..')}}
 </div>
 
-{{if cat == 'Dynamic' and model.transmitter:}}
-<div class="row mb-2 ml-2 model_transmitter">
-    <span>{{=controller_icon('transmitter', 20)}}</span>
-    <span>{{=A(model.transmitter.nickname or model.transmitter.name, _href=URL('transmitter', 'index',
-        args=model.transmitter))}}</span>
-    <span> </span>
-    <a href="{{=URL('switch','change_transmitter',args=[model.id])}}" class="btn btn-sm btn-outline-secondary">Change</a>
-    <span> | </span>
-    {{if model.protocol:}}
-    <span>{{=A(model.protocol.name, _href=URL('protocol', 'index', args=model.protocol))}}</span>
-    {{else:}}
-    <span>Unknown Protocol</span>
+{{
+# ---- which cards go where ----
+overview = [(False, 'ATTRIBUTES'), (False, card('todo', 'rendercard.load', 'Todos')), (True, 'DETAILS')]
+if 'model_model' in final_controllers: overview.append((False, card('model_model', 'rendercard.load', 'Related Models')))
+sections.append(('overview', 'Overview', overview))
+
+radio = []
+if dynamic:
+    radio.append((False, 'RADIO'))
+    if 'battery' in final_controllers: radio.append((False, card('battery', 'rendercard.load', 'Batteries')))
+    if 'switch' in final_controllers: radio.append((True, card('switch', 'model_switch_card.load', 'Switches')))
+    radio.append((False, card('model', 'renderflighttimes.load', 'Flight Times')))
+    if 'propeller' in final_controllers: radio.append((False, card('propeller', 'rendercard.load', 'Propellers')))
+    if 'rotor' in final_controllers: radio.append((False, 'ROTORS'))
+    pass
+if 'radio_channel' in final_controllers: radio.append((True, card('radio_channel', 'rendercard.load', 'Radio Channels')))
+sections.append(('power', 'Power and radio', radio))
+
+parts = []
+if 'component' in final_controllers: parts.append((True, card('component', 'rendercard.load', 'Components', is_mobile)))
+if dynamic and 'wtc' in final_controllers: parts.append((False, card('wtc', 'rendercard.load', 'Water Tight Cylinder', is_mobile)))
+if dynamic and 'sailrig' in final_controllers: parts.append((False, card('sailrig', 'rendercard.load', 'Sail Rigs')))
+if 'tool' in final_controllers: parts.append((False, card('tool', 'rendercard.load', 'Tools')))
+if 'supportitem' in final_controllers: parts.append((False, card('supportitem', 'rendercard.load', 'Support Items')))
+if cat in ('Dynamic', 'Non-Model'): parts.append((False, card('hardware', 'rendercard.load', 'Hardware')))
+if 'paint' in final_controllers: parts.append((False, card('paint', 'rendercard.load', 'Paint')))
+sections.append(('parts', 'Parts', parts))
+
+history = [(False, card('activity', 'rendernotes.load', 'Notes')), (False, 'FIELDNOTES')]
+if 'attachment' in final_controllers: history.append((False, card('attachment', 'rendercard.load', 'Attachments')))
+history.append((False, card('model', 'renderurlcard.load', 'URL')))
+history.append((True, card('activity', 'rendercard.load', 'Activities')))
+sections.append(('history', 'Notes and history', history))
+
+sections.append(('wiring', 'Wiring', [(True, card('diagram', 'rendermodeldiagram.load', 'Wiring Diagram', is_mobile))] if 'diagram' in final_controllers else []))
+sections = [s for s in sections if s[2]]
+}}
+
+<nav class="model-jump no-print" aria-label="Sections">
+    {{for sid, title, cards in sections:}}
+    <a href="#{{=sid}}">{{=title}}</a>
     {{pass}}
-    <span> | </span>
-    {{cfg_status = model.get_radio_config_backedup()}}
-    {{if cfg_status == 'Yes':}}
-    <span>{{=A('Download Config', _href=URL('default', 'download', args=model.configbackup))}}</span>
-    <span> | </span>
-    <span>{{=A('Delete Config', _class='delete', data={'confirm': 'Are you sure to delete this item?'},
-        _href=URL('model','deleteconfig', args=model.id))}}</span>
-    {{elif cfg_status == 'No':}}
-    <span>No Save!</span>
-    {{pass}}
-</div>
-{{pass}}
+    <a class="model-jump-edit" href="{{=URL('model','update',args=model.id,extension='html')}}">Full edit form</a>
+</nav>
 
-<div class="row mb-0 ml-2">
-    <div class="modelstate_bg_{{=model.modelstate}} col-sm-3">
-        {{try:}}{{=model.modelstate.name}}{{ except:}} Unknown{{pass}}
-    </div>
-    <div class="ml-1 col-sm-3 text-truncate model_category_background_{{=cat_css}}">{{=model.modelcategory or 'No Category'}}</div>
-    <div class="col-sm-6">
-        {{if model.subjecttype:}}
-        <span class="badge badge-pill badge-secondary">{{=model.subjecttype}}</span>
-        {{pass}}
-        <span class="badge badge-pill badge-info">{{try:}}{{=model.modeltype}}{{ except:}} Unknown Type
-            {{pass}}</span>
-        {{if cat == 'Dynamic':}}
-        <span class="badge badge-pill badge-secondary">{{try:}}{{=model.controltype}}{{ except:}} Unknown Control
-            {{pass}}</span>
-        {{pass}}
-        <span class="badge badge-pill badge-info">{{try:}}{{=model.modelorigin}}{{ except:}} Unknown Type
-            {{pass}}</span>
-        {{if model.haveplans:}}
-        <span class="badge badge-pill badge-danger">Plans Available</span>
-        {{pass}}
-    </div>
-</div>
-<div class="row mb-3 ml-2">
-    <div class="col-12 col-md-7">
-        <h1 class="display-4">{{=model.name}}</h1>
-        {{if cat == 'Static':}}
-        <div class="row">
-            {{if model.manufacturer:}}
-            <div class="col">
-                <small class="text-muted">{{=db.model.manufacturer.label}}</small> {{=model.manufacturer}}
-            </div>
-            {{pass}}
-            {{if model.kitnumber:}}
-            <div class="col">
-                <small class="text-muted">{{=db.model.kitnumber.label}}</small> {{=model.kitnumber}}
-            </div>
-            {{pass}}
-            {{if model.kitlocation:}}
-            <div class="col">
-                <small class="text-muted">{{=db.model.kitlocation.label}}</small> {{=model.kitlocation}}
-            </div>
-            {{pass}}
-        </div>
-        {{pass}}
-        <p class="lead">{{=model.description}}</p>
-    </div>
-
-    <div class="col-12 col-md-5">
-        <img class="card-img-top" src="{{=URL('default', 'download', args=model.img)}}" alt="{{=model.name}}">
-        {{=renderModal('photomodal', 'Photo', photo_form, label='Change photo')}}
-    </div>
-</div>
-
-
-<div class="row">
-
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('activity','rendernotes.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Notes"))}}
-    </div>
-
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('todo', 'rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Todos"))}}
-    </div>
-
-    {{final_controllers = model_card_controllers(model)}}
-
-    {{if cat == 'Dynamic':}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('model','renderflighttimes.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Flight Times"))}}
-    </div>
-
-    {{if 'switch' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('switch', 'model_switch_card.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Switches"))}}
-    </div>
-    {{pass}}
-
-    {{if 'battery' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('battery','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')), "Batteries"))}}
-    </div>
-    {{pass}}
-
-    {{if 'propeller' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('propeller','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Propellers"))}}
-    </div>
-    {{pass}}
-
-    {{if 'rotor' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
+{{for sid, title, cards in sections:}}
+<section id="{{=sid}}" class="model-section">
+    <h2>{{=title}}</h2>
+    <div class="model-cards">
+        {{for wide, body in cards:}}
+        <div{{if wide:}} class="model-card-wide"{{pass}}>
+        {{if body == 'ATTRIBUTES':}}
         <div class="card">
             <div class="card-header">
-                <h5 class="card-title" style="display: inline-block;">
-                    <span class="card-icon">{{=attribute_icon('rotor', 25)}}</span>
-                    Rotors
-                </h5>
+                <h5 class="card-title">Attributes</h5>
+                {{=renderModal('attributesmodal', 'Edit attributes', attributes_form, label='Edit', body=attributes_body)}}
+            </div>
+            <div class="card-body attribute-list">
+                <dl>
+                    {{if cat != 'Static':}}
+                    {{if model.kitnumber:}}
+                    <dt>{{=db.model.kitnumber.label}}</dt>
+                    <dd>{{=model.kitnumber}}</dd>
+                    {{pass}}
+                    {{if model.kitlocation:}}
+                    <dt>{{=db.model.kitlocation.label}}</dt>
+                    <dd>{{=model.kitlocation}}</dd>
+                    {{pass}}
+                    {{pass}}
+                    <dt>{{=db.model.haveplans.label}}</dt>
+                    <dd>{{='Yes' if model.haveplans else 'No'}}</dd>
+                    <dt>{{=db.model.havekit.label}}</dt>
+                    <dd>{{='Yes' if model.havekit else 'No'}}</dd>
+                    {{for key in sorted(model.__dict__):}}
+                    {{if key.startswith('attr_') and model[key] and not key.startswith('attr_boat_rig_'):}}
+                    {{
+                    c = ''
+                    for prefix, types in ATTR_PREFIX_TYPES.items():
+                        if key.startswith(prefix) and model.modeltype not in types: c = 'model_attr_light'
+                        pass
+                    }}
+                    <dt class="{{=c}}">{{=getattr(db.model, key).label}}</dt>
+                    <dd class="{{=c}}">
+                        {{if getattr(db.model, key).type == 'double':}}
+                        {{=TwoDecimal(model[key])}} {{=ConvertMeasurementField(db.model, model, key)}}
+                        {{elif model[key] is True:}}
+                        Yes
+                        {{elif isinstance(model[key], (list, tuple)):}}
+                        {{=', '.join(str(v) for v in model[key])}}
+                        {{else:}}
+                        {{=model[key]}}
+                        {{pass}}
+                    </dd>
+                    {{pass}}
+                    {{pass}}
+                </dl>
+            </div>
+        </div>
+        {{elif body == 'DETAILS':}}
+        <div class="card{{=card_empty(model.notes)}}">
+            <div class="card-header">
+                <h5 class="card-title">{{='Details' if model.notes else 'No details yet'}}</h5>
+                {{=renderModal('detailsmodal', 'Details', details_form, label='Edit' if model.notes else 'Add')}}
+            </div>
+            <div class="card-body content hideContent" id="model-details">
+                {{=MARKMIN(model.notes or '')}}
+            </div>
+            <div class="show-more px-3 pb-3">
+                <a href="#" class="btn btn-link p-0">Show more</a>
+            </div>
+        </div>
+        {{elif body == 'FIELDNOTES':}}
+        <div class="card{{=card_empty(model.fieldnotes)}}">
+            <div class="card-header">
+                <h5 class="card-title">{{='Field Notes' if model.fieldnotes else 'No field notes yet'}}</h5>
+                {{=renderModal('fieldnotesmodal', 'Field Notes', fieldnotes_form, label='Edit' if model.fieldnotes else 'Add')}}
+            </div>
+            <div class="card-body">
+                {{=MARKMIN(model.fieldnotes or '')}}
+            </div>
+        </div>
+        {{elif body == 'RADIO':}}
+        {{cfg_status = model.get_radio_config_backedup()}}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title"><span class="card-icon">{{=controller_icon('transmitter', 25)}}</span>Radio</h5>
+                {{=renderModal('radiomodal', 'Edit radio', radio_form, label='Edit', body=radio_body)}}
+            </div>
+            <div class="card-body">
+                <dl class="model-kv">
+                    <dt>Transmitter</dt>
+                    <dd>
+                        {{if model.transmitter:}}
+                        {{=A(model.transmitter.nickname or model.transmitter.name, _href=URL('transmitter', 'index', args=model.transmitter))}}
+                        <a href="{{=URL('switch','change_transmitter',args=[model.id])}}" class="btn btn-link btn-sm no-print">Change</a>
+                        {{else:}}
+                        None <a href="{{=URL('switch','change_transmitter',args=[model.id])}}" class="btn btn-link btn-sm no-print">Choose</a>
+                        {{pass}}
+                    </dd>
+                    <dt>{{=db.model.protocol.label}}</dt>
+                    <dd>{{=A(model.protocol.name, _href=URL('protocol', 'index', args=model.protocol)) if model.protocol else 'Unknown'}}</dd>
+                    {{if model.controltype:}}<dt>{{=db.model.controltype.label}}</dt><dd>{{=model.controltype}}</dd>{{pass}}
+                    {{if model.powerplant:}}<dt>{{=db.model.powerplant.label}}</dt><dd>{{=model.powerplant}}</dd>{{pass}}
+                    {{if cfg_status == 'Yes':}}
+                    <dt>{{=db.model.configbackup.label}}</dt>
+                    <dd>{{=A('Download', _href=URL('default', 'download', args=model.configbackup))}} |
+                        {{=A('Delete', _class='delete', data={'confirm': 'Are you sure to delete this item?'}, _href=URL('model','deleteconfig', args=model.id))}}</dd>
+                    {{elif cfg_status == 'No':}}
+                    <dt>{{=db.model.configbackup.label}}</dt>
+                    <dd><span class="todo_critical">Not saved</span></dd>
+                    {{pass}}
+                </dl>
+            </div>
+        </div>
+        {{elif body == 'ROTORS':}}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title"><span class="card-icon">{{=attribute_icon('rotor', 25)}}</span>Rotors</h5>
                 {{=renderModal('rotormodal', 'Rotors', rotor_form, label='Edit')}}
             </div>
             <div class="card-body">
@@ -191,238 +243,55 @@
                 {{pass}}
             </div>
         </div>
-    </div>
-    {{pass}}
-
-    {{if 'wtc' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('wtc','rendercard.load', args=[model.id,request.user_agent().is_mobile], ajax_trap=True,content=DIV(IMG(_src=URL('static', 'images/waiting.gif')),"Water Tight Cylinder"))}}
-    </div>
-    {{pass}}
-
-    {{if 'sailrig' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('sailrig','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')), "Sail Rigs"))}}
-    </div>
-    {{pass}}
-    {{pass}}
-
-    {{if 'tool' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('tool','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Tools"))}}
-    </div>
-    {{pass}}
-
-    {{if 'supportitem' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('supportitem','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Support Items"))}}
-    </div>
-    {{pass}}
-
-    {{if 'radio_channel' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('radio_channel','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif'))," Radio Channels"))}}
-    </div>
-    {{pass}}
-
-    {{if 'model_model' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('model_model','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),' Related Models'))}}
-    </div>
-    {{pass}}
-
-    {{if cat in ('Dynamic', 'Non-Model'):}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('hardware', 'rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Hardware"))}}
-    </div>
-    {{pass}}
-
-    {{if 'attachment' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('attachment','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Attachments"))}}
-    </div>
-    {{pass}}
-
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('model','renderurlcard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"URL"))}}
-    </div>
-
-    <div class="col-12 col-md-6 mb-3">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">Attributes</h5>
-                <a class="btn btn-sm btn-link" href="{{=URL('model', 'update', args=model.id)}}">Edit</a>
-            </div>
-            <div class="card-body attribute-list">
-                <dl>
-                    {{if cat != 'Static':}}
-                    {{if model.manufacturer:}}
-                    <dt>{{=db.model.manufacturer.label}}</dt>
-                    <dd>{{=model.manufacturer}}</dd>
-                    {{pass}}
-                    {{if model.kitnumber:}}
-                    <dt>{{=db.model.kitnumber.label}}</dt>
-                    <dd>{{=model.kitnumber}}</dd>
-                    {{pass}}
-                    {{if model.kitlocation:}}
-                    <dt>{{=db.model.kitlocation.label}}</dt>
-                    <dd>{{=model.kitlocation}}</dd>
-                    {{pass}}
-                    {{pass}}
-                    <dt>{{=db.model.haveplans.label}}</dt>
-                    <dd>{{=model.haveplans}}</dd>
-                    <dt>{{=db.model.havekit.label}}</dt>
-                    <dd>{{=model.havekit}}</dd>
-                    {{for key in sorted(model.__dict__):}}
-                    {{if key.startswith('attr_') and model[key] and not key.startswith('attr_boat_rig_'):}}
-                    {{c=''}}
-
-                    {{if key.startswith('attr_plane_') and model.modeltype != 'Airplane' :}}
-                    {{c="model_attr_light"}}
-                    {{elif key.startswith('attr_rocket_') and model.modeltype != 'Rocket':}}
-                    {{c="model_attr_light"}}
-                    {{elif key.startswith('attr_boat_') and model.modeltype != 'Boat':}}
-                    {{if model.modeltype != 'Submarine':}}
-                    {{c="model_attr_light"}}
-                    {{pass}}
-                    {{elif key.startswith('attr_sub_') and model.modeltype != 'Submarine':}}
-                    {{c="model_attr_light"}}
-                    {{elif key.startswith('attr_copter_') and model.modeltype != 'Helicopter':}}
-                    {{if model.modeltype != 'Autogyro' :}}
-                    {{c="model_attr_light"}}
-                    {{pass}}
-                    {{elif key.startswith('attr_multi_') and model.modeltype != 'Multirotor' :}}
-                    {{c="model_attr_light"}}
-                    {{elif key.startswith('attr_robot_') and model.modeltype != 'Robot' :}}
-                    {{c="model_attr_light"}}
-                    {{elif key.startswith('attr_experimental_') and model.modeltype != 'Experimental' :}}
-                    {{c="model_attr_light"}}
-                    {{else:}}
-                    {{c=''}}
-                    {{pass}}
-                    <dt class="{{=c}}">{{=getattr(db.model, key).label}}</dt>
-                    <dd class="{{=c}}">
-                        {{if getattr(db.model, key).type == 'double':}}
-                        {{=TwoDecimal(model[key])}} {{=ConvertMeasurementField(db.model, model, key)}}
-                        {{else:}}
-                        {{=model[key]}}
-                        {{pass}}
-                    </dd>
-                    {{pass}}
-                    {{pass}}
-                </dl>
-            </div>
+        {{else:}}
+        {{=body}}
+        {{pass}}
         </div>
+        {{pass}}
     </div>
-
-    {{if 'paint' in final_controllers:}}
-    <div class="col-12 col-md-6 mb-3">
-        {{=LOAD('paint','rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')),"Paint"))}}
-    </div>
-    {{pass}}
-
-</div>
-
-
-<div class="row">
-    <div class="col  mb-3">
-        <div class="card shadow  mb-3  rounded">
-            <div class="card-header">
-                <h5 class="card-title" style="display: inline-block;">Details</h5>
-                {{=renderModal('detailsmodal', 'Details', details_form, label='Edit')}}
-            </div>
-            <div class="card-body content hideContent" id="model-details">
-                {{=MARKMIN(model.notes)}}
-            </div>
-            <div class="show-more">
-                <a href="" onclick="return false;">Show More</a>
-            </div>
-        </div>
-    </div>
-</div>
-{{if 'component' in final_controllers:}}
-<div class="row">
-    <div class="col mb-3">
-        {{=LOAD('component','rendercard.load', args=[model.id,request.user_agent().is_mobile], ajax_trap=True,content=DIV(IMG(_src=URL('static', 'images/waiting.gif')),"Components"))}}
-    </div>
-</div>
+</section>
 {{pass}}
-<div class="row">
-    <div class="col mb-3">
-        <div class="card shadow mb-3 rounded">
-            <div class="card-header">
-                <h5 class="card-title" style="display:inline-block">Field Notes</h5>
-                {{=renderModal('fieldnotesmodal', 'Field Notes', fieldnotes_form, label='Edit')}}
-            </div>
-            <div class="card-body">
-                {{if model.fieldnotes:}}
-                {{=MARKMIN(model.fieldnotes)}}
-                {{else:}}
-                <span class="text-muted">No field notes.</span>
-                {{pass}}
-            </div>
-        </div>
-    </div>
-</div>
-{{if 'diagram' in final_controllers:}}
-<div class="row">
-    <div class="col mb-3">
-        {{=LOAD('diagram','rendermodeldiagram.load', args=[model.id,request.user_agent().is_mobile], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')), "Wiring Diagram"))}}
-    </div>
-</div>
-{{pass}}
-<div class="row">
-    <div class="col mb-3">
-        {{=LOAD('activity', 'rendercard.load', args=[model.id], ajax_trap=True, content=DIV(IMG(_src=URL('static','images/waiting.gif')), "Activities"))}}
-    </div>
+
 </div>
 
-
-<div class="row bg-light fixed-bottom pl-5 p-2">
-    {{=editButton('model', 'update', model.id)}}
-</div>
-</div>
-
-
-
-<!-- https://stackoverflow.com/questions/12307666/how-to-create-a-show-more-button-and-specify-how-many-lines-of-text-can-be-ini-->
 <script type="text/javascript">
-    $(".show-more a").on("click", function () {
-        var $this = $(this);
-        var $content = $this.parent().prev("div.content");
-        var linkText = $this.text().toUpperCase();
+(function () {
+    // Long details: show the first lines, with a toggle only when there is more.
+    var details = document.getElementById('model-details'), more = document.querySelector('.show-more');
+    if (details.scrollHeight <= details.clientHeight + 4) more.style.display = 'none';
+    more.querySelector('a').addEventListener('click', function (e) {
+        e.preventDefault();
+        var open = details.classList.toggle('showContent');
+        details.classList.toggle('hideContent', !open);
+        this.textContent = open ? 'Show less' : 'Show more';
+    });
+    details.querySelectorAll('a').forEach(function (a) { a.target = '_blank'; });
 
-        if (linkText === "SHOW MORE") {
-            linkText = "Show less";
-            //$content.switchClass("hideContent", "showContent", 400);
-            $content.addClass("showContent")
-            $content.removeClass("hideContent");
-        } else {
-            linkText = "Show more";
-            //$content.switchClass("showContent", "hideContent", 400);
-            $content.removeClass("showContent")
-            $content.addClass("hideContent");
-        };
+    document.querySelectorAll('.delete').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            if (!confirm(this.getAttribute('data-confirm'))) e.preventDefault();
+        });
+    });
 
-        $this.text(linkText);
-    })
+    // The jump menu sticks just below the navbar, whatever its height.
+    var nav = document.querySelector('nav.navbar');
+    function navHeight() { document.documentElement.style.setProperty('--th-nav-h', nav.offsetHeight + 'px'); }
+    navHeight();
+    window.addEventListener('resize', navHeight);
 
-    const container = document.querySelector("#model-details");
-    var detailLinks = container.querySelectorAll("a");
-    for (var i = 0; i < detailLinks.length; i++) {
-        detailLinks[i].target = "_blank";
-    }
-
-    var deleteLinks = document.querySelectorAll('.delete');
-    for (var i = 0; i < deleteLinks.length; i++) {
-        deleteLinks[i].addEventListener('click', function (event) {
-            event.preventDefault();
-
-            var choice = confirm(this.getAttribute('data-confirm'));
-
-            if (choice) {
-                window.location.href = this.getAttribute('href');
-            }
+    // Mark the section being read.
+    var links = Array.from(document.querySelectorAll('.model-jump a[href^="#"]'));
+    var parts = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    function mark() {
+        var line = nav.offsetHeight + 90, now = 0;
+        parts.forEach(function (s, i) { if (s.getBoundingClientRect().top <= line) now = i; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) now = parts.length - 1;
+        links.forEach(function (a, i) {
+            a.classList.toggle('active', i === now);
+            if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
         });
     }
+    mark();
+    window.addEventListener('scroll', mark, { passive: true });
+})();
 </script>

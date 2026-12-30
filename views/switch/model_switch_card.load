@@ -1,4 +1,4 @@
-<div class="card mb-2">
+<div class="card mb-2{{=card_empty(switch_count or transmitter_switches, add_freeform_form)}}">
     <div class="card-header">
         <h5 class="card-title">
             <span class="card-icon">{{=controller_icon('switch', 25)}}</span>

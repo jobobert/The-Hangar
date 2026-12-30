@@ -138,6 +138,14 @@ a:hover { color: var(--th-ink); }
     border-color: currentColor;
 }
 
+/* Menu beside the name, search at the far end */
+@media (min-width: 768px) {
+    .navbar.bg-dark { padding: .35rem 30px; }
+    .navbar.bg-dark .navbar-brand { width: auto !important; margin-right: 1.5rem !important; }
+    .navbar.bg-dark .navbar-nav { align-items: center; }
+    .navbar.bg-dark .navbar-nav > .nav-item:last-child:not(.dropdown) { margin-left: auto; }
+}
+
 /* Drawn with a mask so it follows the header text colour. */
 .navbar.bg-dark .navbar-toggler-icon {
     background: currentColor;
@@ -363,7 +371,16 @@ input[type=checkbox], input[type=radio] { accent-color: var(--th-header); }
     border-top: 1px solid var(--th-line);
 }
 
-.markItUp .markItUpEditor { border-color: var(--th-field-line); }
+.markItUp, .markItUp .markItUpContainer { background: none; border: 0; }
+
+.markItUp .markItUpEditor {
+    background: var(--th-panel);
+    border: 1px solid var(--th-field-line);
+    border-radius: calc(var(--th-radius) * .5);
+    color: var(--th-ink);
+    font: 400 1rem/1.5 var(--th-font);
+    padding: .5rem .75rem;
+}
 
 /* ---------- Pop-ups and messages ---------- */
 .th-modal, .help_popover, .img-editor, .modal-content {
@@ -403,3 +420,76 @@ div.w2p_flash.alert {
     background: transparent;
     border-color: transparent;
 }
+
+/* ---------- Model page ---------- */
+.model-hero .btn-outline-secondary, .model-hero .btn-outline-primary,
+.model-hero .btn-outline-secondary:hover, .model-hero .btn-outline-primary:hover {
+    background: transparent;
+    border-color: currentColor;
+    color: inherit;
+}
+
+.model-hero .model-photo > .btn,
+.model-hero .model-photo > .btn:hover { background: var(--th-header); }
+
+/* Pop-ups opened from the hero sit on a normal light panel. */
+.model-hero .th-modal .btn-outline-secondary,
+.model-hero .th-modal .btn-outline-secondary:hover {
+    background: var(--th-panel);
+    border-color: var(--th-line);
+    color: var(--th-ink);
+}
+
+.modelstate_bg_5 { background-color: #1c7a2b; }
+
+.card.is-folded {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none !important;
+}
+
+.card.is-folded .card-header { background: transparent; }
+.card.is-folded .card-title { color: var(--th-muted); font-weight: 500; }
+
+/* Critical todos read like a remove-before-flight tag. */
+.todo_critical {
+    display: inline-block;
+    padding: .1rem .75rem .1rem 1.6rem;
+    border-radius: 99px;
+    background: radial-gradient(circle at .85rem 50%, var(--th-panel) 0 4px, transparent 4.5px) #c8261c;
+    color: #fff;
+    font-weight: 600;
+}
+
+.todo_critical a, a .todo_critical { color: #fff; }
+
+.model_attr_light { opacity: .6; }
+
+/* ---------- Edit pages ---------- */
+div.update-page:not(.update-cards) {
+    background: var(--th-panel);
+    border: 1px solid var(--th-line);
+    border-radius: var(--th-radius);
+    padding: 1.25rem 1.75rem;
+}
+
+/* ---------- List pages ---------- */
+.th-list { box-shadow: var(--th-shadow); }
+.th-row-head { background: #eef0f4; color: var(--th-muted); }
+.th-row-group { background: #f6f7f9; }
+.th-row:not(.th-row-head):hover { background: #fafbfd; }
+
+a.th-row-name { color: var(--th-ink); }
+a.th-row-name:hover { color: var(--th-link); }
+
+.th-chip:hover { border-color: var(--th-muted); color: var(--th-ink); text-decoration: none; }
+.th-chip.active { background: var(--th-header); border-color: var(--th-header); color: var(--th-header-ink); }
+
+/* Buttons repeat on every row, so they are quiet tints of their usual colours. */
+.th-actions .btn:has(img), .th-table-actions .btn:has(img), .th-gallery-tools .btn:has(img) { padding: .4rem .5rem; line-height: 1; border-color: transparent; }
+.th-actions .btn img, .th-table-actions .btn img, .th-gallery-tools .btn img { filter: brightness(0); opacity: .8; }
+:is(.th-actions, .th-table-actions, .th-gallery-tools) .btn-info:has(img) { background: #dcebf5; }
+:is(.th-actions, .th-table-actions, .th-gallery-tools) .btn-warning:has(img) { background: var(--th-accent-soft); }
+:is(.th-actions, .th-table-actions, .th-gallery-tools) .btn-success:has(img) { background: #dcf1e0; }
+:is(.th-actions, .th-table-actions, .th-gallery-tools) .btn-danger:has(img) { background: #fbe0de; }
+:is(.th-actions, .th-table-actions, .th-gallery-tools) .btn:has(img):hover { filter: brightness(.92); }

@@ -1,69 +1,49 @@
 {{extend 'layout.html'}}
 
+{{chip = lambda on: 'th-chip active' if on else 'th-chip'}}
 
-<div class="index-page ">
-    <div class="row">
+<div class="row th-list-head">
+    <div class="col">
         <h2>{{=controller_icon('library', 48)}} Library</h2>
     </div>
-
-    <div class="btn-toolbar bg-light">
-
-        <form action="{{=URL('library','search')}}" method="get">
-            <div class=" form-row">
-                <div class="col-auto">
-                    <input class="form-control form-control-sm" name="s" type="text" autocomplete="off" placeholder="Search">
-                </div>
-                <div class="col-auto">
-                    <button class="form-control form-control-sm btn btn-sm" type="submit">Go</button>
-                </div>
-            </div>
+    <div class="col-12 col-sm-auto">
+        <form class="th-list-search" action="{{=URL('library','search')}}" method="get">
+            <input class="form-control" name="s" type="text" autocomplete="off" placeholder="Search the library" aria-label="Search the library">
+            <button class="btn btn-outline-secondary" type="submit">Go</button>
         </form>
     </div>
-    <div class="btn-toolbar bg-light">
-        <a class="col-auto btn btn-sm {{='btn-secondary' if 'all' == tagname else 'btn-outline-dark'}}" href="{{=URL('library', 'index')}}">All</a>
-        <a class="col-auto btn btn-sm {{='btn-secondary' if 'book' == tagname else 'btn-outline-dark'}}" href="{{=URL('library', 'index', vars=dict(b=1))}}">Books</a>
-        {{for tag in tags:}}
-        <a class="col-auto btn btn-sm {{='btn-secondary' if tag.name == tagname else 'btn-outline-dark'}}" href="{{=URL('library', 'index', vars=dict(t=tag.id))}}">{{=tag.name}}</a>
-        {{pass}}
-    </div>
+</div>
 
+<div class="th-chips">
+    <a class="{{=chip(tagname == 'all')}}" href="{{=URL('library', 'index')}}">All</a>
+    <a class="{{=chip(tagname == 'book')}}" href="{{=URL('library', 'index', vars=dict(b=1))}}">Books</a>
+    {{for tag in tags:}}
+    <a class="{{=chip(tag.name == tagname)}}" href="{{=URL('library', 'index', vars=dict(t=tag.id))}}">{{=tag.name}}</a>
+    {{pass}}
+</div>
 
-    <div class="row  pl-5 p-2 fixed-bottom">
-        <a class="btn btn-primary" href="{{=URL('library','update',extension='html')}}">Add Item</a>
-    </div>
-
+{{if articles:}}
+<div class="th-list">
     {{for article in articles:}}
     {{controller = article['controller']}}
-
-    {{readlink = URL(controller,'read',args=article['id'])}}
-    {{if controller != 'library':}}
-    {{readlink = URL(controller,'index',args=article['id'])}}
-    {{pass}}
-
-    <div class="row library-list">
-        <div class="col-sm-1">
-            <a class="library-link" href="{{=readlink}}">
-                {{if controller != 'library':}}
-                {{=controller_icon(controller, 32)}}
-                {{else:}}
-                {{=library_type_icon(article['articletype'],32)}}
-                {{pass}}
-            </a>
+    {{readlink = URL(controller, 'read' if controller == 'library' else 'index', args=article['id'])}}
+    <div class="row th-row">
+        <div class="th-cell-icon">
+            {{if controller != 'library':}}
+            {{=controller_icon(controller, 32)}}
+            {{else:}}
+            {{=library_type_icon(article['articletype'],32)}}
+            {{pass}}
         </div>
-
         <div class="col">
-            <a class="library-link" href="{{=readlink}}">
-                {{=makeTagList(article['tags'])}}
-                {{=DIV(B(article['name']))}}
-                {{=DIV(I(article['summary']))}}
-            </a>
+            <a class="th-row-name" href="{{=readlink}}">{{=article['name']}}</a>
+            {{=makeTagList(article['tags'], 'th-row-tags')}}
+            {{if article['summary']:}}<div class="th-row-note">{{=article['summary']}}</div>{{pass}}
         </div>
         {{if article['img']:}}
-        <div class="col-sm-2">
-            <img class="img-thumbnail rounded" style="max-width: 150px; max-height:150px;" src="{{=URL('default', 'download', args=article['img'])}}" alt="Image" />
-        </div>
+        <div class="th-cell-thumb d-none d-sm-block">{{=thumbIMG(article['img'], 56, 'th-thumb')}}</div>
         {{pass}}
-        <div class="col-sm-1">
+        <div class="th-actions th-actions-3">
             {{if article['attachment']:}}
             {{if isimage(article['attachment']):}}
             {{=AttachPopup(article['attachment'])}}
@@ -71,14 +51,18 @@
             <a class="d-inline-block" href="{{=URL('default', 'download', args=article['attachment'])}}">{{=filetype_icon(article['attachment'], 32) }}</a>
             {{pass}}
             {{pass}}
-        </div>
-
-        <div class="col-sm-1">
             {{=editButton(controller, 'update', article['id'])}}
+            {{if controller == 'library':}}
             {{=deleteItemButton('article', article['id'])}}
+            {{pass}}
         </div>
-
     </div>
     {{pass}}
+</div>
+{{else:}}
+<p class="text-muted">Nothing in the library matches this filter.</p>
+{{pass}}
 
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    <a class="btn btn-primary" href="{{=URL('library','update',extension='html')}}">Add Item</a>
 </div>

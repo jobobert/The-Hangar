@@ -1,35 +1,31 @@
 {{extend 'layout.html'}}
-<div class="alert alert-secondary">
-    <p class="font-weight-light">You Searched For:</p>
-    <h3 class="m-b-3">{{=searchtext}}</h3>
+
+<div class="row th-list-head">
+    <div class="col">
+        <h2>{{=controller_icon('library', 48)}} Library search</h2>
+    </div>
+    <div class="col-12 col-sm-auto">
+        <form class="th-list-search" action="{{=URL('library','search')}}" method="get">
+            <input class="form-control" name="s" type="text" autocomplete="off" value="{{=searchtext or ''}}" placeholder="Search the library" aria-label="Search the library">
+            <button class="btn btn-outline-secondary" type="submit">Go</button>
+        </form>
+    </div>
 </div>
-<h1 class="m-b-3">Results:</h1>
 
-<table>
+{{if finalresults:}}
+<div class="th-list">
     {{for result in finalresults:}}
-    <tr>
-        <td class="p-2" style="border-bottom: solid 1px rgb(100, 98, 98);" rowspan="3">
-            {{=result['img']}}
-        </td>
-        <td class="p-0">
-            {{if result['state']:}}
-            <span style="white-space: nowrap;"
-                  class="badge modelstate_bg_{{=result['state'].id}}">{{=result['state'].name}}</span>
-            {{pass}}
-            <span style="white-space: nowrap;" class="badge badge-info ">{{=result['type']}}</span>
-            {{=makeTagList(result['tags'], "d-inline-block")}}
-        </td>
-    </tr>
-    <tr>
-
-        <td class="p-b-2">
-            <h3>{{=A(result['name'],_href=result['url'])}}</h3>
-        </td>
-    </tr>
-    <tr>
-        <td class="p-b-2" style="border-bottom: solid 1px rgb(100, 98, 98);"><span>
-                {{=result['desc']}}</span>
-        </td>
-    </tr>
+    <div class="row th-row">
+        <div class="th-cell-icon">{{=result['img']}}</div>
+        <div class="col">
+            {{=A(result['name'], _href=result['url'], _class='th-row-name')}}
+            <span class="badge badge-info ml-2">{{=result['type']}}</span>
+            {{=makeTagList(result['tags'], 'th-row-tags')}}
+            {{if result['desc']:}}<div class="th-row-note">{{=result['desc']}}</div>{{pass}}
+        </div>
+    </div>
     {{pass}}
-</table>
+</div>
+{{else:}}
+<p class="text-muted">Nothing in the library matches "{{=searchtext}}".</p>
+{{pass}}

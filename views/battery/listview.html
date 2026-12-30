@@ -1,31 +1,32 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-12">
         <h2>{{=controller_icon('battery', 48)}} Batteries</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         {{=db.battery.get_name.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.battery.voltage.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.battery.ownedcount.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if batteries:}}
 {{for battery in batteries:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">
-        {{=battery.get_name()}}
+        {{=A(battery.get_name(), _href=URL('battery', 'index', args=[battery.id]), _class='th-row-name')}}
     </div>
     <div class="col d-none d-md-block">
         {{=TwoDecimal(battery.voltage)}}
@@ -33,7 +34,7 @@
     <div class="col d-none d-md-block">
         {{=battery.ownedcount}}
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('battery', 'index', [battery.id])}}
         {{=editButton('battery', 'update', [battery.id])}}
         {{=plusButton('battery', 'addcount', [battery.id])}}
@@ -42,12 +43,11 @@
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No batteries found {{=newButton('battery', 'update', '')}}</div>
 </div>
 {{pass}}
-
-<div class="row mb-5"></div>
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('battery', 'update', '')}}

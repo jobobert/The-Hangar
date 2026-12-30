@@ -1,49 +1,51 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('sailrig', 48)}} Sail Rigs</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col-sm-1 d-none d-md-block th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="th-cell-thumb d-none d-md-block">
         &nbsp;
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.sailrig.rigname.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.sailrig.model.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if sailrigs:}}
 {{for sailrig in sailrigs:}}
-<div class="row border-bottom my-2">
-    <div class="col-sm-1 d-none d-md-block">
-        <img src="{{=URL('default', 'download', args=sailrig.img)}}" height="48px" alt="{{=sailrig.rigname}}">
+<div class="row th-row">
+    <div class="th-cell-thumb d-none d-md-block">
+        {{=thumbIMG(sailrig.img, 44, 'th-thumb')}}
     </div>
     <div class="col">
-        {{=sailrig.rigname}}
+        {{=A(sailrig.rigname, _href=URL('sailrig', 'index', args=[sailrig.id]), _class='th-row-name')}}
     </div>
     <div class="col">
-        {{=sailrig.model.name if sailrig.model else 'None'}}
+        {{=sailrig.model.name if sailrig.model else ''}}
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('sailrig', 'index', [sailrig.id])}}
         {{=editButton('sailrig', 'update', [sailrig.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No sail rigs found {{=newButton('sailrig', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('sailrig', 'update', '')}}

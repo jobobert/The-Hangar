@@ -1,55 +1,57 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('wtc', 48)}} Water Tight Cylinders</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col-sm-1 th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="th-cell-thumb">
         &nbsp;
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.wtc.name.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.wtc.make.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.wtc.model.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if wtcs:}}
 {{for wtc in wtcs:}}
-<div class="row border-bottom my-2">
-    <div class="col-sm-1">
-        <img src="{{=URL('default', 'download', args=wtc.img)}}" height="48px" alt="{{=wtc.name}}">
+<div class="row th-row">
+    <div class="th-cell-thumb">
+        {{=thumbIMG(wtc.img, 44, 'th-thumb')}}
     </div>
     <div class="col">
-        <div class="text-nowrap text-truncate">{{=wtc.name}}</div>
+        <div class="text-nowrap text-truncate">{{=A(wtc.name, _href=URL('wtc', 'index', args=[wtc.id]), _class='th-row-name')}}</div>
     </div>
     <div class="col d-none d-md-block">
-        <div class="text-nowrap text-truncate">{{=wtc.make}}</div>
+        <div class="text-nowrap text-truncate">{{=wtc.make or ''}}</div>
     </div>
     <div class="col d-none d-md-block">
-        <div class="text-nowrap text-truncate">{{=wtc.model}}</div>
+        <div class="text-nowrap text-truncate">{{=wtc.model or ''}}</div>
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('wtc', 'index', [wtc.id])}}
         {{=editButton('wtc', 'update', [wtc.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No water tight cylinders found {{=newButton('wtc', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('wtc', 'update', '')}}

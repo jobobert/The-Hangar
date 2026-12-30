@@ -5,7 +5,7 @@
     {{pass}}
 </ul> 
 {{else:}}
-<div class="card">
+<div class="card{{=card_empty(tool_count, addform, newform)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;"><span class="card-icon">{{=controller_icon('tool', 25)}}</span>{{=tool_count}} Tools</h5>
         {{=renderModal('newtool', 'New Tool', newform)}}

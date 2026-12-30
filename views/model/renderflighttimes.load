@@ -1,6 +1,7 @@
-<div class="card ">
+<div class="card{{=card_empty(flighttimes)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;">Flight Times</h5>
+        {{=A('Add', _href=URL('model', 'addflighttime.html', args=request.args(0)), _class='card-link th-new-link')}}
         {{if message:}}
         {{=message}}
         {{pass}}

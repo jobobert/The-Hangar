@@ -1,6 +1,6 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('model', 48)}} Models</h2>
     </div>
@@ -24,43 +24,38 @@
     </li>
 </ul>
 
-{{for model in models:}}
-<div class="row border-bottom my-2">
-    <div class="col-sm-1">
-        <img src="{{=URL('default', 'download', args=model.img)}}" height="48px">
+{{if models:}}
+<div class="th-list">
+    <div class="row th-row th-row-head">
+        <div class="th-cell-thumb">&nbsp;</div>
+        <div class="col">{{=db.model.name.label}}</div>
+        <div class="col d-none d-sm-block">{{=db.model.modelstate.label}}</div>
+        <div class="col d-none d-md-block">{{=db.model.controltype.label}}</div>
+        <div class="col d-none d-lg-block">Dimension</div>
+        <div class="th-actions th-actions-select">Actions</div>
     </div>
-    <div class="col">
-        <div class="row">
-            <div class="col-sm-4 ">
-                <small class="text-muted">{{=db.model.name.label}}</small>
-                <div class="text-nowrap text-truncate">{{=model.name}}</div>
-            </div>
-            <div class="col-sm-4 ">
-                <small class="text-muted">{{=db.model.modeltype.label}}</small>
-                <div class="text-nowrap text-truncate">{{=model.modeltype}}</div>
-            </div>
-            <div class="col-sm-4 ">
-                <small class="text-muted">{{=db.model.modelstate.label}}</small>
-                <div class="text-nowrap text-truncate pl-2 {{='modelstate_border-left_' + str(model.modelstate.id)}}">{{=model.modelstate.name}}</div>
-            </div>
+    {{for model in models:}}
+    {{state = model.modelstate}}
+    <div class="row th-row">
+        <div class="th-cell-thumb">{{=thumbIMG(model.img, 56, 'th-thumb')}}</div>
+        <div class="col">
+            {{=A(model.name, _href=URL('model', 'index', args=[model.id]), _class='th-row-name')}}
+            <div class="th-row-note">{{=model.modeltype or ''}}</div>
+            {{if state:}}<div class="d-sm-none"><span class="pl-2 {{='modelstate_border-left_%s' % state.id}}">{{=state.name}}</span></div>{{pass}}
         </div>
-        <div class="row">
-
-            <div class="col-sm-6 ">
-                <small class="text-muted">{{=db.model.controltype.label}}</small>
-                <div class="text-nowrap text-truncate">{{=model.controltype}}</div>
-            </div>
-            <div class="col-sm-6 ">
-                <small class="text-muted">Dimension</small>
-                <div class="text-nowrap text-truncate">{{=model.get_major_dimension()}}</div>
-            </div>
-
+        <div class="col d-none d-sm-block">
+            {{if state:}}<span class="pl-2 {{='modelstate_border-left_%s' % state.id}}">{{=state.name}}</span>{{pass}}
+        </div>
+        <div class="col d-none d-md-block">{{=model.controltype or ''}}</div>
+        <div class="col d-none d-lg-block">{{=model.get_major_dimension()}}</div>
+        <div class="th-actions th-actions-select">
+            {{=viewButton('model', 'index', [model.id])}}
+            {{=editButton('model', 'update', [model.id])}}
+            {{=LOAD('model', 'selected.load', args=[model.id], ajax=True, content='...')}}
         </div>
     </div>
-    <div class="col-sm-3">
-        {{=viewButton('model', 'index', [model.id])}}
-        {{=editButton('model', 'update', [model.id])}}
-        {{=LOAD('model', 'selected.load', args=[model.id], ajax=True, content='...')}}
-    </div>
+    {{pass}}
 </div>
+{{else:}}
+<p class="text-muted">No models here.</p>
 {{pass}}

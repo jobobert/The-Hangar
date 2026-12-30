@@ -433,6 +433,7 @@ def dashboard_version():
 
     act_max = 0
     todo_max = 0
+    todo_done = 0
     if model_ids:
         act = db(db.activity.model.belongs(model_ids)).select(
             db.activity.id.max(), db.activity.id.count()
@@ -443,8 +444,10 @@ def dashboard_version():
             db.todo.id.max(), db.todo.id.count()
         ).first()
         todo_max = (td[db.todo.id.max()] or 0) + (td[db.todo.id.count()] or 0)
+        # Completing a todo changes neither the count nor the highest id.
+        todo_done = db(db.todo.model.belongs(model_ids) & (db.todo.complete == True)).count()
 
-    fingerprint = '%d-%d-%d-%d' % (len(model_ids), act_max, todo_max, 0)
+    fingerprint = '%d-%d-%d-%d' % (len(model_ids), act_max, todo_max, todo_done)
     return dict(fingerprint=fingerprint)
 
 # ---- action to server uploaded static content (required) ---

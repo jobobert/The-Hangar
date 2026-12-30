@@ -1,57 +1,57 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('todo', 48)}} Todos</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         Model
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.todo.todo.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.todo.critical.label}}
     </div>
-    <div class="col-12 col-sm-3 d-none d-md-block text-truncate th-listview-header">
+    <div class="col-12 col-sm-3 d-none d-md-block text-truncate">
         {{=db.todo.notes.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if todos:}}
 {{for todo in todos:}}
-<div class="row border-bottom my-2 {{='font-weight-bold' if todo.critical else ''}}">
+<div class="row th-row">
     <div class="col text-truncate">
-        {{=todo.model.name if todo.model else 'No Model'}}
+        {{=todo.model.name if todo.model else ''}}
     </div>
     <div class="col text-truncate">
-        {{=todo.todo}}
+        <span class="th-row-name">{{=todo.todo}}</span>
     </div>
     <div class="col d-none d-md-block">
-        {{=todo.critical}}
+        {{=SPAN('Critical', _class='todo_critical') if todo.critical else ''}}
     </div>
     <div class="col-12 col-sm-3 d-none d-md-block text-truncate">
-        {{=todo.notes}}
+        {{=todo.notes or ''}}
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=completeButton('todo', 'complete', [None, todo.id])}}
         {{=editButton('todo', 'update', [todo.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No todos found {{=newButton('todo', 'update', '')}}</div>
 </div>
 {{pass}}
-
-<div class="mb-5"></div>
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('todo', 'update', '')}}

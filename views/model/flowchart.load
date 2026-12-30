@@ -1,37 +1,34 @@
-<script src="{{=URL('static','js/raphael.min.js')}}"></script>
-<script src="{{=URL('static','js/flowchart.min.js')}}"></script>
-
-<div id="flowchart" style=""></div>
-
-<script>
-	var options = {
-		'font-size': 10
-		, 'font-color': '#d1d1d1'
-		, 'element-color': '#d1d1d1'
-		, 'line-color': '#d1d1d1'
-		, 'arrow-end': 'block'
-		, 'flowstate': {
-			'current': { 'line-color': '#000000', 'font-color': '#ffffff', 'font-weight': 'bold', 'fill': '#45ad45' }
-			, 'past': { 'line-color': '#b1b1b1', 'font-color': '#d1d1d1', 'font-weight': 'normal', 'fill': '#ffffff' }
-			, 'future': { 'line-color': '#b1b1b1', 'font-color': '#000000', 'font-weight': 'normal', 'fill': '#ffffff' }
-		}
-		, 'maxWidth': 3
-		, 'line-length': 10
-	}
-	var diagram = flowchart.parse(
-		'idea=>start: Idea{{=states['idea']}}:>{{=links['idea']}}\n' +
-		'board=>operation: On The Board{{=states['board']}}:>{{=links['board']}}\n' +
-		'maiden=>operation: Ready for Maiden{{=states['maiden']}}:>{{=links['maiden']}}\n' +
-		'service=>condition: In Service{{=states['service']}}:>{{=links['service']}}\n' +
-		'oos=>operation: Out of Service{{=states['oos']}}:>{{=links['oos']}}\n' +
-		'repair=>operation: Under Repair{{=states['repair']}}:>{{=links['repair']}}\n' +
-		'retired=>end: Retired Disposed{{=states['retired']}}:>{{=links['retired']}}\n' +
-		'\n' +
-		'idea(right)->board(right)->maiden(right)->service\n' +
-		'service(no)->oos(right)->repair\n' +
-		'repair(top)->service\n' +
-		'service(yes)->retired\n'
-	);
-	diagram.drawSVG('flowchart', options);
-
-</script>
+{{
+# Status flow. Which steps can be clicked comes from the controller: `links`
+# holds a URL for each allowed move, and only those steps are links.
+# Two layouts of the same graph; thehangar.css shows the tall one on phones.
+flow_names = [('idea', 'Idea', 2), ('board', 'On The Board', 3), ('maiden', 'Ready for Maiden', 4),
+              ('service', 'In Service', 5), ('oos', 'Out of Service', 6), ('repair', 'Under Repair', 7),
+              ('retired', 'Retired', 1)]
+flow_layouts = [
+    ('flow-wide', '-8 -8 696 98',
+     dict(idea=(0, 0), board=(140, 0), maiden=(280, 0), service=(420, 0), retired=(568, 0), oos=(350, 52), repair=(490, 52)),
+     ['M112 15H139', 'M252 15H279', 'M392 15H419', 'M532 15H567', 'M450 30V41H406V51', 'M462 67H489', 'M546 52V41H502V31']),
+    ('flow-tall', '-18 -8 288 206',
+     dict(idea=(0, 0), board=(140, 0), maiden=(140, 52), service=(0, 52), oos=(0, 108), repair=(140, 108), retired=(0, 160)),
+     ['M112 15H139', 'M196 30V51', 'M140 67H113', 'M30 82V107', 'M112 123H139', 'M196 108V95H82V83', 'M0 67H-11V175H-1']),
+]
+}}
+<div class="flow">
+    {{for flow_class, flow_box, flow_pos, flow_paths in flow_layouts:}}
+    {{marker = '%s-%s' % (flow_class, model_id)}}
+    <svg class="{{=flow_class}}" viewBox="{{=flow_box}}" role="group" aria-label="Status flow">
+        <defs><marker id="{{=marker}}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" /></marker></defs>
+        {{for d in flow_paths:}}<path d="{{=d}}" marker-end="url(#{{=marker}})" />{{pass}}
+        {{for key, label, state_id in flow_names:}}
+        {{x, y = flow_pos[key]}}
+        {{current = states[key] == '|current'}}
+        <{{='a' if links[key] else 'g'}} class="flow-step{{=' flow-now flow-state-%s' % state_id if current else ''}}"{{if links[key]:}} href="{{=links[key]}}"{{pass}}{{if current:}} aria-current="step"{{pass}}>
+            {{if links[key]:}}<title>Move to {{=label}}</title><rect class="flow-hit" x="{{=x - 6}}" y="{{=y - 7}}" width="124" height="44" />{{pass}}
+            <rect x="{{=x}}" y="{{=y}}" width="112" height="30" rx="{{=15 if key in ('idea', 'retired') else 7}}" />
+            <text x="{{=x + 56}}" y="{{=y + 19.5}}">{{=label}}</text>
+        </{{='a' if links[key] else 'g'}}>
+        {{pass}}
+    </svg>
+    {{pass}}
+</div>

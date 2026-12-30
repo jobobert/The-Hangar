@@ -1,49 +1,50 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col">
-        <h2>{{=controller_icon('transmitter', 48)}} Transmitter</h2>
+        <h2>{{=controller_icon('transmitter', 48)}} Transmitters</h2>
     </div>
-    <div class="col-auto align-self-center">
+    <div class="col-12 col-sm-auto">
         <a href="{{=URL('switch','switchreport')}}" class="btn btn-outline-secondary btn-sm">
             {{=controller_icon('switch', 16)}} Switch Report
         </a>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col-sm-1 th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="th-cell-thumb">
         &nbsp;
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.transmitter.name.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.transmitter.os.label}}
     </div>
-    <div class="col d-none d-md-block th-listview-header">
+    <div class="col d-none d-md-block">
         {{=db.transmitter.protocol.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if transmitters:}}
 {{for transmitter in transmitters:}}
-<div class="row border-bottom my-2">
-    <div class="col-sm-1">
-        <img src="{{=URL('default', 'download', args=transmitter.img)}}" height="48px" alt="Image">
+<div class="row th-row">
+    <div class="th-cell-thumb">
+        {{=thumbIMG(transmitter.img, 44, 'th-thumb')}}
     </div>
     <div class="col text-truncate">
-        {{=transmitter.name}}
+        {{=A(transmitter.name, _href=URL('transmitter', 'index', args=[transmitter.id]), _class='th-row-name')}}
     </div>
     <div class="col d-none d-md-block">
-        {{=transmitter.os}}{{if transmitter.os_version:}} {{=transmitter.os_version}}{{pass}}
+        {{=transmitter.os or ''}}{{if transmitter.os_version:}} {{=transmitter.os_version}}{{pass}}
     </div>
     <div class="col d-none d-md-block">
         {{if transmitter.protocol:}}
-        <ul>
+        <ul class="list-unstyled mb-0">
             {{for p in transmitter.protocol:}}
             <li>{{=p.name}}</li>
             {{pass}}
@@ -53,17 +54,18 @@
         {{pass}}
     </div>
 
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('transmitter', 'index', [transmitter.id])}}
         {{=editButton('transmitter', 'update', [transmitter.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No transmitters found {{=newButton('transmitter', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('transmitter', 'update', '')}}

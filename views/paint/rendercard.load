@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card{{=card_empty(paint_count, addform, newform)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;"><span class="card-icon">{{=controller_icon('paint', 25)}}</span>{{=paint_count}} Paints</h5>
         {{=renderModal('newpaint', 'New Paint', newform)}}

@@ -30,8 +30,6 @@ def rendercard():
             todo_query = db((db.todo.model == model_id) &
                         (db.todo.complete == False))
     
-    todo_count = todo_query.count()
-
     form = SQLFORM(db.todo, submit_button='Add')
     disable_autocomplete(form)
     form.vars.model = model_id
@@ -51,9 +49,11 @@ def rendercard():
     elif completeform.errors:
         response.flash = "Todo Completion Failure " + str(completeform.errors)
 
+    # After the forms above, which may have added or removed one.
+    todo_count = todo_query.count()
     todos = todo_query.select()
 
-    return dict(todos=todos, model_id=model_id, todo_count=todo_count, options=request.args(1), completeform=completeform)
+    return dict(todos=todos, model_id=model_id, todo_count=todo_count, options=request.args(1), completeform=completeform, form=form)
 
  
 def complete():

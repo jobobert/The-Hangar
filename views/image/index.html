@@ -1,10 +1,10 @@
 {{extend 'layout.html'}}
 
-<div class="row index-page">
-    <h2>Images</h2>
-</div>
-<div class="row mb-2">
-    <div>
+<div class="row th-list-head">
+    <div class="col">
+        <h2>{{=controller_icon('image', 48)}} Images</h2>
+    </div>
+    <div class="col-12 col-sm-auto">
         <a class="btn btn-primary d-inline-block" href="{{=URL('image','update')}}">Add New</a>
         <ul id="img-filter" class="img-filter d-inline-block">
             {{=form.custom.begin}}
@@ -15,26 +15,22 @@
     </div>
 </div>
 
-<div class="row mt-2">
-    <div class="col-sm-12">
-        <div class="card-deck">
+<div class="th-gallery">
             {{for img in images:}}
-            <div class="card p-2" style="max-width: 18rem; min-width: 18rem;">
-                <div class="card-header p-0 m-2" style="border: none; background-color: white;">
+            <div class="card">
+                <div class="th-gallery-tags">
                     {{for tag in img.tags:}}
                     <span class="badge badge-pill badge-info">{{=tag}}</span>
                     {{pass}}
                 </div>
-                <img class="card-img-top" src="{{=URL('default', 'download', args=img.img)}}">
-                <div class="card-body">
-                    <input type="text" style="max-width: 10rem;" value="{{=URL('default', 'download', args=img.img)}}" aria-label="Picture URL" readonly>
-                    <button class="btn btn-primary" onclick="copyToClipboard(this);">Copy</button>
+                <img src="{{=URL('default', 'download', args=img.img)}}" alt="{{=', '.join(str(t) for t in (img.tags or []))}}" loading="lazy">
+                <div class="th-gallery-tools">
+                    <input type="text" class="form-control form-control-sm" value="{{=URL('default', 'download', args=img.img)}}" aria-label="Picture URL" readonly>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard(this);">Copy</button>
                     {{=deleteItemButton('images', img.id)}}
                 </div>
             </div>
             {{pass}}
-        </div>
-    </div>
 </div>
 
 <script>

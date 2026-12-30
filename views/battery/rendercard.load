@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card{{=card_empty(battery_count, addform, newform)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;"><span class="card-icon">{{=controller_icon('battery', 25)}}</span>{{=battery_count}} Batteries</h5>
         {{=renderModal('newbattery', 'New Battery', newform)}}

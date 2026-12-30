@@ -1,28 +1,29 @@
 {{extend 'layout.html'}}
 
 
-<div class=" index-page">
+<div class="th-list-page">
 
-    <div class="row">
+    <div class="th-list-head">
         <h2>{{=controller_icon('wishlist', 48)}} Wishlist</h2>
     </div>
 
     {{if list:}}
     {{=convertform.custom.begin}}
+    <div class="th-list">
     {{for item in list:}}
 
-    <div class="row border-bottom py-1">
-        <div class="col">
+    <div class="th-row th-row-stack">
             <div class="row">
-                <div class="col-auto">
+                <div class="th-cell-icon">
                     {{=text_model_type_icon(item.modeltype, 32)}}
                 </div>
                 <div class="col">
-                    <span class="">{{=item.item }} ({{=item.modelcategory}} {{=item.modeltype}})</span>
+                    <span class="th-row-name">{{=item.item}}</span>
+                    <div class="th-row-note">{{=item.modelcategory or ''}} {{=item.modeltype or ''}}</div>
                 </div>
-                <div class="col-auto">
+                <div class="th-actions th-actions-auto">
                     {{if item.notes:}}
-                    <a class="btn btn-primary" data-toggle="collapse" href="#notes{{=item.id}}" role="button" aria-expanded="false" aria-controls="collapseExample">
+                    <a class="btn btn-outline-secondary" data-toggle="collapse" href="#notes{{=item.id}}" role="button" aria-expanded="false" aria-controls="collapseExample">
                         Notes
                     </a>
                     {{pass}}
@@ -35,24 +36,25 @@
                     {{=item.notes}}
                 </div>
             </div>
-        </div>
     </div>
 
     {{pass}}
+    </div>
     {{=convertform.custom.end}}
     {{else:}}
     <div class="alert alert-dark" role="alert">You have no wishlist items. Add one below.</div>
     {{pass}}
 
     {{=addform.custom.begin}}
-    <div class="row mt-2">
+    <h3 class="mt-4">Add to the wishlist</h3>
+    <div class="th-list th-list-form"><div class="row">
 
         {{=makeFormField(addform, "item", FormFieldType.COLUMNS)}}
         {{=makeFormField(addform, "notes", FormFieldType.COLUMNS, columns=3)}}
         {{=makeFormField(addform, "modeltype", FormFieldType.COLUMNS, columns=3)}}
         {{=makeFormField(addform, 'modelcategory', FormFieldType.COLUMNS, columns=3)}}
         {{=makeFormField(addform, 'submit', FormFieldType.COLUMNS, columns=1)}}
-    </div>
+    </div></div>
     {{=addform.custom.end}}
 
 </div>

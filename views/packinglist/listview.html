@@ -2,18 +2,19 @@
 
 {{lastitemtype = None}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('packinglist', 48)}} Packing List Items</h2>
     </div>
 </div>
 
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         {{=db.packingitems.name.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
@@ -23,23 +24,24 @@
 {{for item in packingitems:}}
 {{if item.itemtype != lastitemtype:}}
 {{lastitemtype = item.itemtype}}
-<div class="row th-listview-subheader my-2">{{=item.itemtype}}</div>
+<div class="th-row-group">{{=item.itemtype}}</div>
 {{pass}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
 
     <div class="col text-truncate">
-        {{=item.name}}
+        <span class="th-row-name">{{=item.name}}</span>
     </div>
-    <div class="col-3">
+    <div class="th-actions">
         {{=deleteItemButton('packingitems', item.id)}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No packing items found {{=newButton('packinglist', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('packinglist', 'update', '')}}

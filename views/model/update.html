@@ -11,12 +11,15 @@ Your submitted form contains the following errors:
 {{pass}}
 
 {{=form.custom.begin}}
+<div class="update-page update-cards">
+<h2>{{='Edit ' + form.record.name if form.record else 'New model'}}</h2>
 
 <div class="row">
-    <div class="card w-100 px-2">
+    <div class="card w-100">
         <div class="card-header">
             <h5 class="mb-0">General</h5>
         </div>
+        <div class="card-body">
 
         <div class="row">
             <div class="col-sm-8">
@@ -63,6 +66,7 @@ Your submitted form contains the following errors:
 
             {{=makeFormField(form, "img", FormFieldType.COLUMNS, columns=4)}}
         </div>
+        </div>
 
     </div>
 </div>
@@ -81,7 +85,7 @@ Your submitted form contains the following errors:
 </div>
 
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingPhysical">
             <h5 class="mb-0">
                 Attributes
@@ -113,10 +117,10 @@ Your submitted form contains the following errors:
     </div>
 </div>
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingAirplane">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_airplane" aria-expanded="false" aria-controls="collapse_airplane">Airplane &#8681;</a>
+                <a href="#collapse_airplane" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_airplane">Airplane</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_airplane">
@@ -144,10 +148,10 @@ Your submitted form contains the following errors:
     </div>
 </div>
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingBoat">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_boat" , aria-expanded="false" aria-controls="collapse_boat">Boat / Submarine &#8681;</a>
+                <a href="#collapse_boat" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_boat">Boat / Submarine</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_boat">
@@ -165,10 +169,10 @@ Your submitted form contains the following errors:
     </div>
 </div>
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingCopter">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_copter" , aria-expanded="false" aria-controls="collapse_copter">Copter &#8681;</a>
+                <a href="#collapse_copter" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_copter">Copter</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_copter">
@@ -196,10 +200,10 @@ Your submitted form contains the following errors:
     </div>
 </div>
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingRocket">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_rocket" , aria-expanded="false" aria-controls="collapse_rocket">Rocket &#8681;</a>
+                <a href="#collapse_rocket" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_rocket">Rocket</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_rocket">
@@ -216,10 +220,10 @@ Your submitted form contains the following errors:
     </div>
 </div>
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingCar">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_car" , aria-expanded="false" aria-controls="collapse_car">Car &#8681;</a>
+                <a href="#collapse_car" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_car">Car</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_car">
@@ -239,10 +243,10 @@ Your submitted form contains the following errors:
 </div>
 
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingHardware">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_hardware" , aria-expanded="false" aria-controls="collapse_hardware">Hardware &#8681;</a>
+                <a href="#collapse_hardware" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_hardware">Hardware</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_hardware">
@@ -258,10 +262,10 @@ Your submitted form contains the following errors:
 </div>
 
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingHamRadio">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_ham_radio" aria-expanded="false" aria-controls="collapse_ham_radio">HAM Radio &#8681;</a>
+                <a href="#collapse_ham_radio" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_ham_radio">HAM Radio</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_ham_radio">
@@ -290,10 +294,10 @@ Your submitted form contains the following errors:
 </div>
 
 <div class="row">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingAntenna">
             <h5 class="mb-0">
-                <a class=" " data-toggle="collapse" data-target="#collapse_antenna" aria-expanded="false" aria-controls="collapse_antenna">Antenna &#8681;</a>
+                <a href="#collapse_antenna" class="th-fold" data-toggle="collapse" role="button" aria-controls="collapse_antenna">Antenna</a>
             </h5>
         </div>
         <div class="card-body collapse" id="collapse_antenna">
@@ -350,7 +354,7 @@ Your submitted form contains the following errors:
 </div>
 
 <div class="row mt-3 mb-2">
-    <div class="card w-100 py-2">
+    <div class="card w-100">
         <div class="card-header" id="headingFinalDisposition">
             <h5 class="mb-0">
                 Final Disposition
@@ -370,8 +374,11 @@ Your submitted form contains the following errors:
     </div>
 </div>
 
+</div>
+
 <div class="row bg-light fixed-bottom pl-5 p-2">
-    {{=makeFormField(form, "submit", FormFieldType.COLUMNS)}}
+    {{=makeFormSubmitbutton(form)}}
+    {{if form.record:}}<a class="btn btn-outline-secondary ml-2" href="{{=URL('model', 'index', args=form.record.id)}}">Cancel</a>{{pass}}
 </div>
 
 {{=form.custom.end}}

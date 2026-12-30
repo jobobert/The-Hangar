@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card{{=card_empty(rel_count, addform)}}">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;"><span class="card-icon">{{=controller_icon('related models', 25)}}</span>{{=rel_count}} Related Model{{='s' if rel_count != 1 else ''}}</h5>
     </div>

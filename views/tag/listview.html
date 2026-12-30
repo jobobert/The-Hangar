@@ -1,38 +1,40 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('tag', 48)}} Tags</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         {{=db.tag.name.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if tags:}}
 {{for tag in tags:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">
-        {{=tag.name}}
+        <span class="th-row-name">{{=tag.name}}</span>
     </div>
 
-    <div class="col">
+    <div class="th-actions">
         {{=editButton('tag', 'update', [tag.id])}}
         {{=deleteItemButton('tag', tag.id)}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No tags found {{=newButton('tag', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('tag', 'update', '')}}

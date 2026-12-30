@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card{{=card_empty(hardware, addform)}}">
     <div class="card-header">
         <h5 class="card-title"><span class="card-icon">{{=controller_icon('hardware', 25)}}</span>Hardware</h5>
     </div>

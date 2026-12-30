@@ -1,37 +1,39 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('protocol', 48)}} Protocols</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="col">
         {{=db.protocol.name.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
 
 {{if protocols:}}
 {{for protocol in protocols:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">
-        {{=protocol.name}}
+        {{=A(protocol.name, _href=URL('protocol', 'index', args=[protocol.id]), _class='th-row-name')}}
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('protocol', 'index', [protocol.id])}}
         {{=editButton('protocol', 'update', [protocol.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No protocols found {{=newButton('protocol', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('protocol', 'update', '')}}

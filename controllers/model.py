@@ -1,5 +1,3 @@
-from gluon.contrib.user_agent_parser import mobilize
-
 import json
 
 def index():
@@ -46,10 +44,44 @@ def index():
     elif photo_form.errors:
         response.flash = "Error Updating Photo: %s" % photo_form.errors.img
 
+    # Section pop-ups. Each form saves only its own fields. A field may appear in
+    # only one form on this page, or the input ids would clash.
+    hidden = model_hidden_fields(model)
+
+    def section_form(fields, formname, title):
+        form = SQLFORM(db.model, model.id, fields=fields, showid=False,
+                       upload=URL('default', 'download'))
+        disable_autocomplete(form)
+        if form.process(session=None, formname=formname).accepted:
+            session.flash = title + " Updated"
+            redirect(URL('model', 'index', args=model.id, extension="html"))
+        elif form.errors:
+            response.flash = "Error Updating " + title
+        return form
+
+    summary_fields = [f for f in ('name', 'description', 'subjecttype', 'modelorigin', 'attr_scale',
+                                  'manufacturer', 'kitnumber', 'kitlocation', 'haveplans', 'havekit')
+                      if f not in hidden]
+    summary_form = section_form(summary_fields, 'summaryform', 'Summary')
+
+    radio_fields = [f for f in ('controltype', 'powerplant', 'protocol', 'configbackup') if f not in hidden]
+    radio_form = section_form(radio_fields, 'radioform', 'Radio') if radio_fields else None
+
+    taken = set(summary_fields)
+    if model.modelcategory == 'Dynamic' and 'rotor' in model_card_controllers(model):
+        taken |= set(rotor_form.fields)
+    main_groups, more_groups = model_attribute_groups(model, taken)
+    attributes_form = section_form([f for _t, fields in main_groups + more_groups for f in fields],
+                                   'attributesform', 'Attributes')
+
     response.title = 'Model: ' + model.name
 
     return dict(model=model, details_form=details_form, fieldnotes_form=fieldnotes_form,
-                rotor_form=rotor_form, photo_form=photo_form)
+                rotor_form=rotor_form, photo_form=photo_form,
+                summary_form=summary_form, summary_body=sectionFormBody(summary_form, [(None, summary_fields)]),
+                radio_form=radio_form, radio_body=sectionFormBody(radio_form, [(None, radio_fields)]) if radio_form else '',
+                attributes_form=attributes_form,
+                attributes_body=sectionFormBody(attributes_form, main_groups, more_groups))
 
 def wishlist():
     
@@ -273,8 +305,13 @@ def update():
 
     response.title = 'Add/Update Model'
 
-    form = SQLFORM(db.model, request.args(0), upload=URL(
-        'default', 'download'), _id='modelform')
+    # Fields views/model/update.html does not show must stay out of the form:
+    # SQLFORM saves a missing input as blank, so each edit would unselect the
+    # model and erase its legacy Mermaid diagram.
+    not_shown = ('id', 'selected', 'diagram_mermaid', 'attr_car_scale')
+    form = SQLFORM(db.model, request.args(0),
+                   fields=[f for f in db.model.fields if f not in not_shown],
+                   showid=False, upload=URL('default', 'download'), _id='modelform')
     form.custom.widget.attr_covering['_class'] = "form-control"
     disable_autocomplete(form)
     if form.process().accepted:
@@ -322,7 +359,6 @@ def updatestate():
 
     return redirect(URL('model', 'index.html', args=model_id))
 
-@mobilize
 def flowchart():
     session.point = "flowchart"
     model_id = request.args[0]
@@ -375,12 +411,6 @@ def flowchart():
         links['service'] = URL('model', 'updatestate', args=(model_id, 5))
     else:
         return redirect(URL('default', 'index'))
-
-    if 'ui' in request.cookies:
-        if request.cookies['ui'].value == 'dashboard':
-            response.view = 'model/flowchartdashboard.load'
-        elif request.cookies['ui'].value == 'list':
-            pass
 
     return dict(states=states, links=links, thestate=model.modelstate, model_id=model_id)
 

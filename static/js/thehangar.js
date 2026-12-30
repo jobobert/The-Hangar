@@ -85,3 +85,31 @@ $(document).ready(function () {
     $('.string').addClass('form-control');
     $('select').addClass('form-control');
 });
+
+// Fold empty cards on the model page to their header (card_empty() in
+// models/m_thehangar.py marks them) and add the button that opens each one.
+// Both happen here so a card can never be folded without a way to open it.
+function foldEmptyCards() {
+    document.querySelectorAll('.card.is-empty:not([data-fold])').forEach(function (card) {
+        var footer = card.querySelector(':scope > .card-footer'), header = card.querySelector('.card-header');
+        card.dataset.fold = '1';
+        card.classList.add('is-folded');
+        if (!footer) return;    // these have their own link in the header
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-link card-link th-new-link th-empty-add';
+        b.textContent = 'Add';
+        b.onclick = function () {
+            card.classList.remove('is-folded');
+            b.remove();
+            var popup = footer.querySelector(':scope > [popovertarget]');
+            if (popup) return popup.click();
+            $(footer).find('.collapse').collapse('show');
+            var field = footer.querySelector('input:not([type=hidden]):not([type=submit]), select, textarea');
+            if (field) field.focus();
+        };
+        header.appendChild(b);
+    });
+}
+$(foldEmptyCards);
+$(document).ajaxComplete(function () { setTimeout(foldEmptyCards); });

@@ -1,38 +1,38 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-12">
         <h2>{{=controller_icon('paint', 48)}} Paints</h2>
     </div>
 </div>
 
+<div class="th-list">
 {{if paints:}}
 {{for paint in paints:}}
-<div class="row border-bottom my-2">
-    <div class="col-1">
-        <div class="swatch" style="width:50px; height:90%; background-color:{{=paint.colorhex}};">&nbsp;</div>
+<div class="row th-row">
+    <div class="th-cell-thumb">
+        <div class="swatch" style="background-color:{{=paint.colorhex}};">&nbsp;</div>
     </div>
-    <div class="col-auto d-none d-md-block">
-        <img src="{{=URL('default', 'download', args=paint.img)}}" width="48px">
+    <div class="th-cell-thumb d-none d-md-block">
+        {{=thumbIMG(paint.img, 44, 'th-thumb')}}
     </div>
 
     <div class="col">
-        <div class="text-nowrap text-truncate">{{=paint.get_name()}}</div>
+        <div class="text-nowrap text-truncate">{{=A(paint.get_name(), _href=URL('paint', 'index', args=[paint.id]), _class='th-row-name')}}</div>
     </div>
 
-    <div class="col-6 col-sm-3">
+    <div class="th-actions">
         {{=viewButton('paint', 'index', [paint.id])}}
         {{=editButton('paint', 'update', [paint.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No paint found {{=newButton('paint', 'update', '')}}</div>
 </div>
 {{pass}}
-
-<div class="mb-5"></div>
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('paint', 'update', '')}}

@@ -2,20 +2,21 @@
 
 {{lastitemtype = None}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('tool', 48)}} Tools</h2>
     </div>
 </div>
 
-<div class="row border-bottom my-2">
-    <div class="col-3 col-sm-1 d-none d-md-block th-listview-header">
+<div class="th-list">
+<div class="row th-row th-row-head">
+    <div class="th-cell-thumb d-none d-md-block">
         &nbsp;
     </div>
-    <div class="col th-listview-header">
+    <div class="col">
         {{=db.tool.name.label}}
     </div>
-    <div class="col th-listview-header">
+    <div class="th-actions">
         Actions
     </div>
 </div>
@@ -24,26 +25,27 @@
 {{for tool in tools:}}
 {{if tool.tooltype != lastitemtype:}}
 {{lastitemtype = tool.tooltype}}
-<div class="row th-listview-subheader my-2">{{=tool.tooltype}}</div>
+<div class="th-row-group">{{=tool.tooltype}}</div>
 {{pass}}
-<div class="row border-bottom my-2">
-    <div class="col-3 col-sm-1  d-none d-md-block">
-        <img src="{{=URL('default', 'download', args=tool.img)}}" height="48px" alt="{{=tool.name}}">
+<div class="row th-row">
+    <div class="th-cell-thumb d-none d-md-block">
+        {{=thumbIMG(tool.img, 44, 'th-thumb')}}
     </div>
     <div class="col">
-        {{=tool.name}}
+        {{=A(tool.name, _href=URL('tool', 'index', args=[tool.id]), _class='th-row-name')}}
     </div>
-    <div class="col">
+    <div class="th-actions">
         {{=viewButton('tool', 'index', [tool.id])}}
         {{=editButton('tool', 'update', [tool.id])}}
     </div>
 </div>
 {{pass}}
 {{else:}}
-<div class="row border-bottom my-2">
+<div class="row th-row">
     <div class="col">No tools found {{=newButton('tool', 'update', '')}}</div>
 </div>
 {{pass}}
+</div>
 
 <div class="row bg-light fixed-bottom pl-5 p-2">
     {{=newButton('tool', 'update', '')}}

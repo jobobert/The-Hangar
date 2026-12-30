@@ -35,7 +35,7 @@ No Todos
 
 {{else:}}
 <!-- Not the dashboard view -->
-<div class="card">
+<div class="card{{=card_empty(todo_count, form)}}">
     <div class="card-header">
         <h5 class="card-title"><span class="card-icon">{{=controller_icon('todo', 25)}}</span>{{=todo_count}} Todos</h5>
     </div>
