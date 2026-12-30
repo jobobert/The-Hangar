@@ -73,9 +73,9 @@
         _thumb = IMG(
             _src=URL('default','download',args=row.img),
             _alt='', _width='48', _height='48', _class='img-thumbnail mr-2',
-            _onerror="this.src='"+URL('static','icons/nopicture.png')+"'"
+            _onerror="this.src='"+URL('static','icons/drawn/nopicture.svg')+"'"
         ) if row.img else IMG(
-            _src=URL('static','icons/nopicture.png'),
+            _src=URL('static','icons/drawn/nopicture.svg'),
             _alt='', _width='48', _height='48', _class='img-thumbnail mr-2'
         )
     }}

@@ -1,5 +1,5 @@
 
-import os, random, math
+import os, random, math, re
 
 from enum import Enum
 
@@ -396,10 +396,17 @@ def filename_filetype_icon(filename:str, size:int):
     return show_icon('attachment_filetype/' + ext + '.png', size, ext)
 
 def show_icon(iconname:str, size:int=0, alt:str="icon"):
+    # The drawn set (scripts/draw_icons.py) has one scalable file per icon, so
+    # its names have no size suffix. Anything it lacks uses the older files.
+    drawn = 'icons/drawn/' + re.sub(r'(-(32|48))?\.\w+$', '', iconname) + '.svg'
+    if os.path.exists(os.path.join(request.folder, 'static', drawn)):
+        return IMG(_src=URL('static', drawn, vars=dict(v=static_cachebust(drawn))), _alt=alt, _title=alt,
+                   **(dict(_width=f'{size}px', _height=f'{size}px') if size > 0 else {}))
+
     thename = 'icons/' + iconname
 
     if not os.path.exists(os.path.join(request.folder, 'static', thename)):
-        thename = 'icons/nopicture.png'
+        thename = 'icons/drawn/nopicture.svg'
         #return iconname
 
     if size > 0:
@@ -725,12 +732,12 @@ def thumbIMG(value, size=48, _class='mr-2 rounded'):
 
     Deliberately NOT default/download()'s fallback: that serves the 240x130
     branded defaultUpload.png, which suits a large reserved slot but squashes
-    in a square box. Small avatar slots get icons/nopicture.png instead, the
+    in a square box. Small avatar slots get icons/drawn/nopicture.svg instead, the
     same choice views/default/search.html already makes. _onerror covers the
     other case download() would answer with the wide image — a name that looks
     valid but whose file is gone.
     """
-    nopicture = URL('static', 'icons/nopicture.png')
+    nopicture = URL('static', 'icons/drawn/nopicture.svg')
     return IMG(_src=URL('default', 'download', args=value) if value else nopicture,
                _width=size, _height=size, _alt='', _class=_class,
                _onerror="this.src='%s'" % nopicture)

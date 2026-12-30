@@ -28,9 +28,9 @@
             {{if r['img']:}}
             <img src="{{=URL('default','download',args=r['img'])}}"
                  width="48" height="48" class="img-thumbnail"
-                 onerror="this.src='{{=URL('static','icons/nopicture.png')}}'">
+                 onerror="this.src='{{=URL('static','icons/drawn/nopicture.svg')}}'">
             {{else:}}
-            <img src="{{=URL('static','icons/nopicture.png')}}" width="48" height="48" class="img-thumbnail">
+            <img src="{{=URL('static','icons/drawn/nopicture.svg')}}" width="48" height="48" class="img-thumbnail">
             {{pass}}
         </div>
         <div class="flex-grow-1 mr-3">
