@@ -1731,3 +1731,71 @@ div.update-page { max-width: 1320px; margin: 0 auto 5rem; }
     .th-list .th-row .text-truncate { white-space: normal !important; }
     .th-list .th-row-head { hyphens: auto; }
 }
+
+/* ---------- Homepage ---------- */
+.home-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.state-strip { display: flex; flex-wrap: wrap; gap: .4rem; }
+.state-chip { padding-left: .3rem; }
+
+.state-count {
+    display: inline-block;
+    min-width: 1.6rem;
+    margin-right: .25rem;
+    border-radius: 99px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.home-filters { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .5rem; }
+.home-todos { max-width: 800px; }
+.home-empty { padding: 2rem 0; }
+
+#filters .filterform { margin-bottom: 1rem; }
+#filters fieldset { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: flex-end; }
+#filters .filterform label { margin: 0; }
+#filters fieldset > div:has(input[type=checkbox]) { display: flex; flex-direction: row-reverse; gap: .4rem; align-items: center; }
+
+.fleet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 1rem;
+}
+
+.fleet-card { height: 100%; overflow: hidden; break-inside: avoid; }
+.fleet-loading { min-height: 330px; padding: 1rem; }
+/* The picture is out of the flow so a tall one can't stretch its card. */
+.fleet-photo { display: block; position: relative; aspect-ratio: 4 / 3; }
+.fleet-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fleet-photo.is-blank img { object-fit: contain; padding: 1.5rem; }
+
+.fleet-state { padding: .2rem .9rem; font-weight: 600; }
+.fleet-warning { position: absolute; z-index: 1; top: .5rem; right: .5rem; }
+
+.fleet-body { flex: 1; padding: .7rem .9rem; }
+.fleet-title { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.fleet-title h4 { margin: 0; overflow-wrap: anywhere; }
+.fleet-title h4 a { color: inherit; }
+.fleet-title img { flex: 0 0 auto; }
+
+.fleet-text {
+    display: -webkit-box;
+    margin: .2rem 0 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.fleet-facts,
+.fleet-kit { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .75rem; margin-top: .4rem; }
+.fleet-kit { font-size: .9rem; }
+
+.fleet-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .45rem .9rem;
+    border-top: 1px solid var(--th-line, #ccc);
+}
+
+.fleet-foot form { margin: 0; }
+.fleet-foot .is-zero { opacity: .45; }

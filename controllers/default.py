@@ -309,7 +309,8 @@ def index():
                             label=s.name, default=(s.id in active_state_ids), required=False))
 
     selectform = SQLFORM.factory(
-        *fields, formstyle='divs', keepvalues=True, _class='filterform', table_name='filter_form')
+        *fields, formstyle='divs', keepvalues=True, _class='filterform', table_name='filter_form',
+        submit_button='Apply')
 
     if selectform.process(message_onsuccess=None).accepted:
         # POST-redirect-GET: encode form values as URL params and redirect

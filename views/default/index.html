@@ -14,50 +14,6 @@
 </script>
 {{end}}
 
-<style>
-  .filterform {
-    margin-top: 5px;
-  }
-
-  .filterform div {
-    display: inline-block;
-    vertical-align: top;
-  }
-
-  .filterform div div {
-    display: block;
-    margin-right: 5px;
-    padding: 2px;
-
-  }
-
-  .filterform fieldset~div {
-    margin-bottom: 2px;
-  }
-
-  .w2p_fl {
-    font-size: 10pt;
-  }
-
-  .w2p_fw {
-    font-size: 10pt;
-  }
-
-  .filterform label {
-    margin-bottom: 1px;
-    padding: 0px;
-  }
-
-  input[type=checkbox] {
-    padding-left: 10px;
-  }
-
-  .filterform select {
-    font-size: 10pt;
-    padding: 2px;
-  }
-</style>
-
 <ul class="nav nav-tabs mb-2 d-print-none">
   {{for x, category in db.model.modelcategory.requires.options():}}
   {{if category != "":}}
@@ -68,23 +24,25 @@
   {{pass}}
 </ul>
 
-<div class="row mb-2 d-print-none">
-  <div class="col-12">
-    {{any_filter_active = any(filters[f] for f in filters)}}
-    <a class="btn {{='btn-success' if state_is_all else 'btn-outline-secondary'}}"
+{{any_filter_active = any(filters[f] for f in filters)}}
+<div class="home-tools d-print-none">
+  <div class="btn-group">
+    <a class="btn btn-outline-secondary{{=' active' if state_is_all else ''}}"
        href="{{=URL('default','index', vars=dict(fstates=','.join(str(i) for i in all_state_ids), c=modelCategory))}}">Show All</a>
-    <a class="btn {{='btn-success' if state_is_default else 'btn-outline-secondary'}}"
+    <a class="btn btn-outline-secondary{{=' active' if state_is_default else ''}}"
        href="{{=URL('default','index', vars=dict(fstates=','.join(str(i) for i in default_state_ids), c=modelCategory))}}">Show Active</a>
-    <button class="btn btn-outline-secondary" data-toggle="collapse" data-target="#todos">Todos</button>
-    <button class="btn {{='btn-success' if any_filter_active else 'btn-outline-secondary'}}"
-            data-toggle="collapse" data-target="#filters">Filters{{=' \u2713' if any_filter_active else ''}}</button>
   </div>
-  <div id="filters" class="collapse">
-    {{=form}}
-  </div>
+  <button class="btn btn-outline-secondary" data-toggle="collapse" data-target="#todos">Todos</button>
+  <button class="btn btn-outline-secondary{{=' active' if any_filter_active else ''}}"
+          data-toggle="collapse" data-target="#filters">Filters{{=' \u2713' if any_filter_active else ''}}</button>
+  {{=LOAD('model','renderstatecounts.load', vars=dict(c=modelCategory, fstates=fstates_param), ajax=True, ajax_trap=True, content='')}}
 </div>
 
-<div class="row mt-2 d-print-none">
+<div id="filters" class="collapse d-print-none">
+  {{=form}}
+</div>
+
+<div class="home-filters d-print-none">
   {{fc = 0}}
   {{for f in filters:}}
   {{if filters[f]:}}
@@ -93,11 +51,11 @@
   {{pass}}
   {{pass}}
   {{if fc > 0:}}
-  <span><a href="{{=URL('default','index', vars=dict(clear='true'))}}">Clear</a></span>
+  <span><a href="{{=URL('default','index', vars=dict(clear='true', c=modelCategory))}}">Clear</a></span>
   {{pass}}
 </div>
 
-<div id="todos" class="collapse col-sm-7">
+<div id="todos" class="collapse home-todos">
   {{=LOAD('todo','renderlist.load', ajax=True, ajax_trap=True, content=IMG(_src=URL('static', 'images/waiting.gif')))}}
 </div>
 
@@ -110,28 +68,15 @@
 {{pass}}
 
 
-<div class=" row mt-2">
-  {{if not models:}}
-
-  <div class="col-12 m-5">
-    <h3>No Models Found</h3>
-    <i>Perhaps try a different state?</i>
-  </div>
-  {{=LOAD('model','renderstatecounts.load', vars=dict(c=modelCategory), ajax=True, ajax_trap=True, content=DIV(IMG(_src=URL('static',
-  'images/waiting.gif')),"State Counts"))}}
-
-  {{else:}}
-
-  <div class="col-12 col-sm-auto mb-3">
-    {{=LOAD('model','renderstatecounts.load', vars=dict(c=modelCategory), ajax=True, ajax_trap=True, content=DIV(IMG(_src=URL('static',
-    'images/waiting.gif')),"State Counts"))}}
-  </div>
+{{if not models:}}
+<div class="home-empty">
+  <h3>No Models Found</h3>
+  <p class="text-muted">Perhaps try a different state?</p>
+</div>
+{{else:}}
+<div class="fleet">
   {{for model in models:}}
-  <div class="col-12 col-sm-auto mb-3">
-    {{=LOAD('model','rendercard.load', args=[model.id], ajax=True, ajax_trap=True, content=DIV(IMG(_src=URL('static',
-    'images/waiting.gif')),model.name))}}
-  </div>
+  {{=LOAD('model','rendercard.load', args=[model.id], ajax=True, ajax_trap=True, content=DIV(model.name, _class='card fleet-card fleet-loading'))}}
   {{pass}}
-
-  {{pass}}
-</div> 
+</div>
+{{pass}}

@@ -1,13 +1,9 @@
-<div class="card model-card mb-2">
-    <h4 class="card-header text-center">By State</h4>
-    <div class="card-body">
-        <table class="table table-sm">
-            {{for c in counts:}}
-            <tr>
-                <td class="modelstate_bg_{{=c.model.modelstate}}"><a style="color: inherit;" href="{{=URL('default','index.html', vars=dict(fstates=c.model.modelstate.id))}}">{{=c.model.modelstate.name }}</a></td>
-                <td class="text-right">{{=c._extra['COUNT("model"."id")'] }}</td>
-            </tr>
-            {{pass}}
-        </table>
-    </div>
+<div class="state-strip">
+    {{for c in counts:}}
+    {{state = c.model.modelstate}}
+    {{if state:}}
+    <a class="th-chip state-chip{{=' active' if active_states == [state.id] else ''}}" href="{{=URL('default','index.html', vars=dict(fstates=state.id, c=modelCategory))}}">
+        <span class="state-count modelstate_bg_{{=state.id}}">{{=c[db.model.id.count()]}}</span> {{=state.name}}</a>
+    {{pass}}
+    {{pass}}
 </div>

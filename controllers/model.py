@@ -258,9 +258,13 @@ def renderstatecounts():
         modelCategory = default_category
 
     counts = db(db.model.modelcategory == modelCategory).select(db.model.modelstate,
-                                db.model.id.count(), groupby=db.model.modelstate)
+                                db.model.id.count(), groupby=db.model.modelstate,
+                                orderby=db.model.modelstate)
 
-    return dict(counts=counts)
+    # A chip is highlighted only when its state is the only one showing.
+    active_states = [int(x) for x in (request.vars.fstates or '').split(',') if x.isdigit()]
+
+    return dict(counts=counts, modelCategory=modelCategory, active_states=active_states)
 
 def listview():
     response.title = 'Model List'

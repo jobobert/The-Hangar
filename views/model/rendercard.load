@@ -1,101 +1,62 @@
 {{if model == None:}}
-<div class="card model-card mb-2">
-    <h5>Model Not Found</h5>
+<div class="card fleet-card">
+    <h5 class="p-3">Model Not Found</h5>
 </div>
 {{else:}}
-{{cat = model.modelcategory.lower().replace('-','') if model.modelcategory else 'dynamic'}}
-<div class="card model-card mb-2 model_category_border_{{=cat}}">
-    <div style="position:absolute; top: 0px; left: 0px; display: inline-block; width:48px; float:left;">
-        {{=model_type_icon(model, 48) }}
-    </div>
+{{link = URL('model','index',args=model.id,extension='html')}}
+{{state = model.modelstate}}
+<div class="card fleet-card">
+    <a class="fleet-photo{{='' if model.img else ' is-blank'}}" href="{{=link}}" tabindex="-1" aria-hidden="true">
+        <img src="{{=URL('default', 'download', args=model.img)}}" alt="" loading="lazy" />
+    </a>
+    <div class="fleet-state modelstate_bg_{{=state.id if state else 'None'}}">{{=state.name if state else 'Unknown State'}}</div>
     {{if model.has_integrity_issues():}}
-    <div class="position-absolute d-inline-block" style="top: 0px; right: 0px; width:48px;">
-        {{=action_icon('warning', 32, alt='Missing important fields') }}
-    </div>
+    <div class="fleet-warning">{{=action_icon('warning', 28, alt='Missing important fields') }}</div>
     {{pass}}
 
-    <h4 class="card-header text-center{{if model.modelcategory == 'Non-Model':}} text-truncate{{pass}}"><a href="{{=URL('model','index',args=model.id,extension='html')}}" style="text-decoration: none; color: inherit;">{{=model.name}}</a></h4>
-    <div class="">
-        <h6 class="text-right p-1 modelstate_bg_{{=model.modelstate if model.modelstate else 'none'}}">
-            {{=model.modelstate.name if model.modelstate else 'Unknown State'}}
-        </h6>
-    </div>
-    <div class="model_category_row_{{=cat}}">{{=model.modelcategory}}</div>
-    <div class="card-body">
-        <a href="{{=URL('model','index',args=model.id,extension='html')}}" style="text-decoration: none; color: inherit;">
-            <img class="card-img-top default-model-image" src="{{=URL('default', 'download', args=model.img)}}" alt="Card image cap" />
-        </a>
-        <ul class="nav nav-pills nav-fill model-summary">
-            <li class="nav-item">
-                {{=model.get_major_dimension()}}
-            </li>
-            {{if model.modelcategory == 'Dynamic':}}
-            <li class="nav-item">
-                {{try:}}
-                {{if model.powerplant:}}
-                {{=model_powerplant_icon(model,32)}}
-                {{else:}}
-                ---
-                {{pass}}
-                {{except:}}---{{pass}}</li>
-            <li class="nav-item">
-                {{try:}}
-                {{if model.controltype:}}
-                {{=model_control_icon(model,32)}}
-                {{else:}}
-                ---
-                {{pass}}
-                {{except:}}---{{pass}}</li>
-            {{pass}}
-            <li class="nav-item">
-                <form method="post" action="{{=URL('model','rendercard.load',args=[model.id])}}">
-                    <button class="btn button-model-select" type="submit">
-                        {{if model.selected:}}
-                        {{=action_icon('checked', 30)}}
-                        {{else:}}
-                        {{=action_icon('unchecked', 30)}}
-                        {{pass}}
-                    </button>
-                </form>
-            </li>
-        </ul>
-        <div class="pl-1 mt-0">
-            {{if model.haveplans:}}<span class="badge badge-info">Plans</span>{{pass}}
-            {{if model.havekit:}}<span class="badge badge-dark">Kit</span>{{pass}}
+    <div class="fleet-body">
+        <div class="fleet-title">
+            <h4><a href="{{=link}}">{{=model.name}}</a></h4>
+            {{=model_type_icon(model, 36)}}
         </div>
-        <p class="card-text">{{=model.description or ''}}</p>
-    </div>
-    <div>
-        <div class="model_detail_row">
+
+        {{if model.description:}}<p class="fleet-text">{{=model.description}}</p>{{pass}}
+
+        <div class="fleet-facts">
+            {{dimension = str(model.get_major_dimension() or '')}}
+            {{if dimension.strip('- '):}}<span>{{=dimension}}</span>{{pass}}
+            {{if model.modelcategory == 'Dynamic':}}
+            {{try:}}{{if model.powerplant:}}{{=model_powerplant_icon(model, 26)}}{{pass}}{{except:}}{{pass}}
+            {{try:}}{{if model.controltype:}}{{=model_control_icon(model, 26)}}{{pass}}{{except:}}{{pass}}
+            {{pass}}
+            {{if model.haveplans:}}<span class="badge badge-info">Plans</span>{{pass}}
+            {{if model.havekit:}}<span class="badge badge-secondary">Kit</span>{{pass}}
+        </div>
+
+        <div class="fleet-kit">
             {{if model.modelcategory == 'Dynamic':}}
             {{if model.transmitter:}}
-            {{try:}}
-            <span class="pl-1 pr-1 m-0">
-                {{=controller_icon('transmitter', 20)}}
-                {{=model.transmitter.nickname or model.transmitter.name}}
-                {{except:}}
-                {{pass}}
-            </span>
+            <span>{{=controller_icon('transmitter', 18)}} {{=model.transmitter.nickname or model.transmitter.name}}</span>
             {{pass}}
             {{if model.get_batterycount() > 0:}}
-            <span class="pl-1 pr-1 m-0 text-right">
-                {{=controller_icon('battery', 20)}}
-                {{=" | ".join(model.get_batterylist())}}
-            </span>
+            <span>{{=controller_icon('battery', 18)}} {{=" | ".join(model.get_batterylist())}}</span>
             {{pass}}
             {{elif model.modelcategory == 'Static':}}
-            <span class="pl-1 pr-1 m-0">{{=model.manufacturer}}</span>
-            <span class="pl-1 pr-1 m-0">{{=model.kitnumber}}</span>
+            <span>{{=model.manufacturer or ''}} {{=model.kitnumber or ''}}</span>
             {{pass}}
         </div>
     </div>
-    <div class="card-footer">
-        <div class="d-inline p-2 "><span style="margin-right: 5px">{{=model.get_opentodocount()}}</span><span>{{=controller_icon('todo', 20)}}</span></div>
-        <div class="d-inline p-2 "><span style="margin-right: 5px">{{=model.activity.count()}}</span><span>{{=controller_icon('activity', 20)}}</span></div>
-        <div class="d-inline p-2"><span style="margin-right: 5px">{{=model.get_attachmentcount()}}</span><span>{{=controller_icon('attachment', 20)}}</span></div>
-        <div class="d-inline p-2"><span style="margin-right: 5px">{{=model.get_componentcount()}}</span><span>{{=controller_icon('component', 20)}}</span></div>
-        <div class="d-inline p-2"><span style="margin-right: 5px;">{{=A(action_icon('card', 20), _href=URL('model', 'printcard.html', args=[model.id]))}}</span></div>
-    </div>
 
+    <div class="fleet-foot">
+        {{for count, icon in ((model.get_opentodocount(), 'todo'), (model.activity.count(), 'activity'), (model.get_attachmentcount(), 'attachment'), (model.get_componentcount(), 'component')):}}
+        <span class="{{='' if count else 'is-zero'}}">{{=controller_icon(icon, 18)}} {{=count}}</span>
+        {{pass}}
+        {{=A(action_icon('card', 20), _href=URL('model', 'printcard.html', args=[model.id]))}}
+        <form method="post" action="{{=URL('model','rendercard.load',args=[model.id])}}">
+            <button class="btn button-model-select" type="submit" title="{{='Unselect' if model.selected else 'Select'}}">
+                {{=action_icon('checked' if model.selected else 'unchecked', 28, alt='Unselect' if model.selected else 'Select')}}
+            </button>
+        </form>
+    </div>
 </div>
 {{pass}}

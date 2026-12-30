@@ -493,3 +493,24 @@ a.th-row-name:hover { color: var(--th-link); }
 :is(.th-actions, .th-table-actions, .th-gallery-tools) .btn-success:has(img) { background: #dcf1e0; }
 :is(.th-actions, .th-table-actions, .th-gallery-tools) .btn-danger:has(img) { background: #fbe0de; }
 :is(.th-actions, .th-table-actions, .th-gallery-tools) .btn:has(img):hover { filter: brightness(.92); }
+
+/* ---------- Homepage ---------- */
+.fleet-photo { background: #f1f3f6; }
+.fleet-text, .fleet-kit { color: var(--th-muted); }
+.home-todos .table { background: var(--th-panel); }
+.fleet-card .button-model-select { background: transparent; border-color: transparent; }
+
+/* A tablet held upright: the menu and search only just fit on one line. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .navbar.bg-dark { padding-left: 15px; padding-right: 15px; }
+    .navbar.bg-dark .navbar-brand { margin-right: .5rem !important; }
+    .navbar.bg-dark .nav-link { padding-left: .3rem; padding-right: .3rem; }
+    .navbar .th-nav-search .form-control { width: 7.5rem !important; }
+}
+
+@media (min-width: 768px) and (max-width: 849.98px) {
+    .navbar.bg-dark { font-size: .93rem; }
+    .navbar.bg-dark .navbar-brand { font-size: 1.25rem; }
+    .navbar.bg-dark .nav-link { padding-left: .2rem; padding-right: .2rem; }
+    .navbar .th-nav-search .form-control { width: 6.7rem !important; font-size: .9rem; padding-left: .5rem; }
+}
