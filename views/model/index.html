@@ -129,7 +129,8 @@
     </div>
 
     <div class="col-12 col-md-5">
-        <img class="card-img-top" src="{{=URL('default', 'download', args=model.img)}}" alt="Card image cap">
+        <img class="card-img-top" src="{{=URL('default', 'download', args=model.img)}}" alt="{{=model.name}}">
+        {{=renderModal('photomodal', 'Photo', photo_form, label='Change photo')}}
     </div>
 </div>
 

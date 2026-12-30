@@ -1387,7 +1387,7 @@ models_and_batteries = db(
 db.define_table('sailrig', 
                 Field('rigname', type='string', label='Name', comment='e.g. A, B, or C', required=True, unique=False), 
                 Field('model', type='reference model', label='Model'), 
-                Field('img', type='upload', uploadseparate=True, autodelete=True, label='Picture', comment='The picture of the sail rig', default='', represent=lambda id, row: IMG(_src=URL('default', 'download', args=[row.img]))), 
+                Field('img', type='upload', uploadseparate=True, autodelete=True, label='Picture', comment='The picture of the sail rig (1000px max)', default='', represent=lambda id, row: IMG(_src=URL('default', 'download', args=[row.img]))), 
                 Field('mast_length_mm', type='integer', label='Mast Length', required=False), 
                 Field('mast_material', type='string', label='Mast Material', required=False), 
                 Field('main_boom_length_mm', type='integer', label='Main Boom Length', required=False), 
@@ -1401,6 +1401,8 @@ db.define_table('sailrig',
                 Field('notes', type='text', label='Notes', comment=markmin_comment, represent=lambda id, row: MARKMIN(row.notes)), 
                 format=lambda row: 'Unknown' if row is None else row.rigname
                 )
+
+db.sailrig.img.requires = IS_EMPTY_OR(IS_IMAGE(maxsize=(1000, 1000)))
 
 db.sailrig.mast_length_mm.extra = {'measurement': 'mm'}
 db.sailrig.main_boom_length_mm.extra = {'measurement': 'mm'}

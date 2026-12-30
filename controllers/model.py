@@ -37,10 +37,19 @@ def index():
     elif rotor_form.errors:
         response.flash = "Error Updating Rotors"
 
+    photo_form = SQLFORM(db.model, model.id, fields=['img'],
+                         upload=URL('default', 'download'), showid=False, formstyle='divs')
+
+    if photo_form.process(session=None, formname='photoform').accepted:
+        session.flash = "Photo Updated"
+        redirect(URL('model', 'index', args=photo_form.vars.id, extension="html"))
+    elif photo_form.errors:
+        response.flash = "Error Updating Photo: %s" % photo_form.errors.img
+
     response.title = 'Model: ' + model.name
 
     return dict(model=model, details_form=details_form, fieldnotes_form=fieldnotes_form,
-                rotor_form=rotor_form)
+                rotor_form=rotor_form, photo_form=photo_form)
 
 def wishlist():
     

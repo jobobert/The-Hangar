@@ -706,6 +706,25 @@ def thumbIMG(value, size=48, _class='mr-2 rounded'):
                _width=size, _height=size, _alt='', _class=_class,
                _onerror="this.src='%s'" % nopicture)
 
+def image_limits():
+    """Largest allowed side in px for each table's img field, keyed by the
+    input id SQLFORM gives it ('model_img'); 0 means no limit.
+
+    Read from the IS_IMAGE validators so they stay the only definition. The
+    picture editor (static/js/image-editor.js) resizes to these.
+    """
+    limits = {}
+    for tname in db.tables:
+        table = db[tname]
+        if 'img' not in table.fields or table.img.type != 'upload':
+            continue
+        validator = table.img.requires
+        validator = getattr(validator, 'other', validator)  # unwrap IS_EMPTY_OR
+        side = min(validator.maxsize) if isinstance(validator, IS_IMAGE) else 0
+        # 10000 is IS_IMAGE's own default, i.e. nobody set a limit.
+        limits[f'{tname}_img'] = side if side < 10000 else 0
+    return limits
+
 ######################################################
 ## LIST ITEM CREATION
 def _makeListItem(controller:str, action:str, args, img:str=None, icon:str=None, label:str='', detail:str=None):

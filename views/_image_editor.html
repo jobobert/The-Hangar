@@ -1,0 +1,5 @@
+{{# Picture editor for upload fields named "img". Included by both layouts. }}
+<link rel="stylesheet" href="{{=URL('static','css/cropper.min.css')}}" />
+<link rel="stylesheet" href="{{=URL('static','css/image-editor.css', vars=dict(v=static_cachebust('css/image-editor.css')))}}" />
+<script>{{=ASSIGNJS(_hangarImg=dict(limits=image_limits(), cropperJs=URL('static','js/cropper.min.js')))}}</script>
+<script src="{{=URL('static','js/image-editor.js', vars=dict(v=static_cachebust('js/image-editor.js')))}}"></script>

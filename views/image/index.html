@@ -27,8 +27,8 @@
                 </div>
                 <img class="card-img-top" src="{{=URL('default', 'download', args=img.img)}}">
                 <div class="card-body">
-                    <input type="text" style="max-width: 10rem;" value="{{=URL('default', 'download', args=img.img)}}" id="url">
-                    <button class="btn btn-primary" onclick="copyToClipboard();">Copy</button>
+                    <input type="text" style="max-width: 10rem;" value="{{=URL('default', 'download', args=img.img)}}" aria-label="Picture URL" readonly>
+                    <button class="btn btn-primary" onclick="copyToClipboard(this);">Copy</button>
                     {{=deleteItemButton('images', img.id)}}
                 </div>
             </div>
@@ -38,8 +38,8 @@
 </div>
 
 <script>
-    function copyToClipboard() {
-        var text = document.getElementById("url").value;
+    function copyToClipboard(button) {
+        var text = button.parentNode.querySelector('input[type="text"]').value;
         if (navigator.clipboard) {
             navigator.clipboard.writeText(text).then(function() {
                 alert('URL copied to clipboard.');

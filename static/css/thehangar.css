@@ -1268,3 +1268,14 @@ div.index-page h3 {
         padding-left: 1rem;
     }
 }
+
+/* markItUp's skin fixes the notes editor at 700px, which makes every page with
+   one wider than a phone screen. "div" outranks the skin, which loads later. */
+div.markItUp {
+    width: auto;
+    max-width: 700px;
+}
+
+textarea.markItUpEditor {
+    width: 100%;
+}

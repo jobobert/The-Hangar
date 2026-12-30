@@ -1,0 +1,52 @@
+/* Picture editor dialog (static/js/image-editor.js) */
+.img-editor {
+    width: min(900px, 96vw);
+    max-width: none;
+    max-height: 96vh;
+    padding: 1rem;
+    border: 1px solid #ccc;
+    border-radius: .5rem;
+}
+
+.img-editor::backdrop {
+    background: rgba(0, 0, 0, .6);
+}
+
+.img-editor-stage {
+    height: 55vh;
+    background: #e9ecef;
+}
+
+.img-editor-stage img {
+    display: block;
+    max-width: 100%;
+}
+
+.img-editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .75rem 0 .5rem;
+}
+
+.img-editor-info {
+    margin-bottom: .75rem;
+}
+
+.img-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+}
+
+.img-edit-note img {
+    display: block;
+    max-width: 150px;
+    max-height: 150px;
+    margin: .5rem 0;
+}
+
+.img-edit-saved {
+    display: block;
+    margin-top: .5rem;
+}
