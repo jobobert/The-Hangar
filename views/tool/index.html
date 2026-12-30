@@ -1,58 +1,16 @@
 {{extend 'layout.html'}}
 
 {{for tool in tools:}}
-<div class="index-page ">
-    <div class="row">
-        <h2>{{=controller_icon('tool', 48)}} {{=tool.name}} <span class="badge badge-secondary">{{=tool.tooltype}}</span></h2>
-    </div>
+<div class="item-page">
+    {{=item_head('tool', tool.name, tool.id, badge=tool.tooltype, table='tool')}}
 
-    <div class="row">
-        <div class="mt-5 mb-5 col-12">
-            {{=MARKMIN(tool.notes)}}
+    <div class="item-main">
+        <div class="item-side">{{=item_photo(tool.img, tool.name)}}</div>
+        <div class="item-cards">
+            {{=item_list('Models', [modelListItem(m, img=True) for m in models], 'Not used on any models yet.')}}
+            {{=item_attachment(db.tool.attachment, tool.attachment)}}
+            {{=item_notes(tool.notes)}}
         </div>
-    </div>
-
-    <div class="row mb-5">
-        <div class="row">
-
-            <div class="col-12 col-md-6 col-lg-4 mb-3">
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Associated Models</h5>
-                </div>
-                <div class="card-body">
-                    {{if models:}}
-                    <ul class="list-group">
-                        {{for model in models:}}
-                        {{=modelListItem(model, img=True)}}
-                        {{pass}}
-                    </ul>
-                    {{pass}}
-                </div>
-            </div>
-            </div>
-
-            {{if tool.attachment:}}
-            <div class="col-12 col-md-6 col-lg-4 mb-3">
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Attachment</h5>
-                </div>
-                <div class="card-body">
-                    {{(filename, file) = db.component.attachment.retrieve(tool.attachment)}}
-                    <ul class="list-group">
-                        {{=attachmentListItem(tool.attachment, True, filename)}}
-                    </ul>
-                </div>
-            </div>
-            </div>
-            {{pass}}
-        </div>
-    </div>
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        {{=editButton('tool', 'update', tool.id, 24)}}
-        {{=deleteItemButton('tool', tool.id)}}
     </div>
 </div>
-
 {{pass}}

@@ -822,6 +822,76 @@ def attachmentListItem(attachment, img:bool, label:str):
 
     return _makeListItem('default', 'download', attachment, icon=filetype_icon(attachment, 32), label=label)
 
+######################################################
+## SINGLE-ITEM PAGES (component/index, battery/index and so on)
+
+def item_head(controller, title, row_id, badge=None, subtitle=None, table=None, more=''):
+    """Page heading with the Edit button, plus Delete when `table` is given."""
+    buttons = [A('Edit', _href=URL(controller, 'update', args=row_id), _class='btn btn-primary')]
+    if more:
+        buttons.append(more)
+    if table:
+        buttons.append(deleteItemButton(table, row_id))
+    name = DIV(H2(title, ' ', SPAN(badge, _class='badge badge-secondary') if badge else ''))
+    if subtitle:
+        name.append(DIV(subtitle, _class='item-subtitle'))
+    return DIV(controller_icon(controller, 48), name,
+               DIV(*buttons, _class='item-buttons d-print-none'), _class='item-head')
+
+def item_photo(img, alt=''):
+    """The picture frame. Kept, with a faint icon, when there is no picture, so
+    every page of a kind has the same shape."""
+    if img:
+        return DIV(IMG(_src=URL('default', 'download', args=img), _alt=alt), _class='item-photo')
+    return DIV(show_icon('nopicture.svg', 72, 'No picture'), _class='item-photo is-blank')
+
+def item_card(title, body, footer='', wide=False):
+    return DIV(DIV(H5(title, _class='card-title'), _class='card-header'), body, footer,
+               _class='card' + (' item-wide' if wide else ''))
+
+def item_facts(facts, title='Details'):
+    """Card of (label, value) pairs. Pairs without a value are left out."""
+    rows = []
+    for label, value in facts:
+        if value is True or value is False:
+            value = 'Yes' if value else 'No'
+        if value is None or value == '':
+            continue
+        rows += [TAG.dt(label), TAG.dd(value)]
+    if not rows:
+        return ''
+    return item_card(title, DIV(TAG.dl(*rows), _class='card-body attribute-list'))
+
+def item_measure(tablename, row, fieldname):
+    """(label, '12.00 | 0.47 in') for item_facts; no value when it isn't set."""
+    field = db[tablename][fieldname]
+    if not row[fieldname]:
+        return field.label, None
+    return field.label, XML(f'{TwoDecimal(row[fieldname])} {ConvertMeasurementField(db[tablename], row, fieldname)}')
+
+def item_list(title, items, empty, footer=''):
+    """Card of list rows, as made by modelListItem() and friends."""
+    items = [i for i in items if i]
+    body = UL(*items, _class='list-group list-group-flush') if items else \
+        DIV(empty, _class='card-body text-muted')
+    return item_card(title, body, footer)
+
+def item_attachment(field, value, title='Attachment'):
+    if not value:
+        return ''
+    try:
+        filename = field.retrieve_file_properties(value)['filename']
+    except Exception:  # the file or its name can't be read; still offer the link
+        filename = 'Attachment'
+    link = A(filetype_icon(value, 32), SPAN(filename), _target='_blank', _class='item-file',
+             _href=URL('default', 'inline' if ispdf(value) else 'download', args=value))
+    return item_card(title, DIV(link, AttachPopup(value), _class='card-body item-attachment'))
+
+def item_notes(text, title='Notes'):
+    if not text:
+        return ''
+    return item_card(title, DIV(MARKMIN(text), _class='card-body'), wide=True)
+
 # def markmin_syntax():
 #     html = DIV(
 #         TABLE(

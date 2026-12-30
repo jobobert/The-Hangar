@@ -1,12 +1,9 @@
 {{if render_card:}}
 {{if switch_count == 0:}}
-<p class="col">No switches defined</p>
+<p>No switches defined</p>
 {{else:}}
 {{for k in switchList.keys():}}
-<div class="col d-block">
-    <p class="col-3 d-inline font-weight-bold ">{{=switchList[k]['switch']}}</p>
-    <p class="col   d-inline ">{{=switchList[k]['purpose']}}</p>
-</div>
+<p class="switch-line"><b>{{=switchList[k]['switch']}}</b> <span>{{=switchList[k]['purpose']}}</span></p>
 {{pass}}
 {{pass}}
 {{else:}}

@@ -1,60 +1,20 @@
 {{extend 'layout.html'}}
 
-<div class="index-page ">
-    <div class="row">
-        <h2>{{=controller_icon('sailrig', 48)}} {{=rig.rigname}} Rig for <a href="{{=URL('model','index',args=rig.model.id,extension='html')}}">{{=rig.model.name}}</a>
-        </h2>
-    </div>
+{{material = lambda f: (db.sailrig[f].label, rig[f])}}
+{{measure = lambda f: item_measure('sailrig', rig, f)}}
+<div class="item-page">
+    {{=item_head('sailrig', rig.rigname, rig.id, table='sailrig',
+                 subtitle=SPAN('Rig for ', A(rig.model.name, _href=URL('model', 'index', args=rig.model.id))) if rig.model else None)}}
 
-    <div class="row mb-3">
-        <div class="col-sm-6">
-            <img class="" style="max-width: 200px;" src="{{=URL('default', 'download', args=rig.img)}}" alt="Card image cap">
-        </div>
-        <div class="col-sm-6">
-            <div>{{=rig.notes or ''}}</div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col">
-            <div class="card assoc-card ml-3">
-                <div class="card-header">
-                    <h5 class="card-title">Attributes</h5>
-                </div>
-                <div class="card-body attribute-list">
-                    <dl>
-                        <dt>{{=db.sailrig.mast_length_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(rig.mast_length_mm) or ''}} {{=ConvertMeasurementField(db.sailrig, rig, 'mast_length_mm')}}</dd>
-
-                        <dt>{{=db.sailrig.mast_material.label}}</dt>
-                        <dd>{{=rig.mast_material or ''}}</dd>
-
-                        <dt>{{=db.sailrig.main_boom_length_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(rig.main_boom_length_mm) or ''}} {{=ConvertMeasurementField(db.sailrig, rig, 'main_boom_length_mm')}}</dd>
-
-                        <dt>{{=db.sailrig.main_boom_material.label}}</dt>
-                        <dd>{{=rig.main_boom_material or ''}}</dd>
-
-                        <dt>{{=db.sailrig.main_sail_material.label}}</dt>
-                        <dd>{{=rig.main_sail_material or ''}}</dd>
-
-                        <dt>{{=db.sailrig.main_sail_area_dm2.label}}</dt>
-                        <dd>{{=TwoDecimal(rig.main_sail_area_dm2) or ''}} {{=ConvertMeasurementField(db.sailrig, rig, 'main_sail_area_dm2')}}</dd>
-
-                        <dt>{{=db.sailrig.jib_boom_length_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(rig.jib_boom_length_mm) or ''}} {{=ConvertMeasurementField(db.sailrig, rig, 'jib_boom_length_mm')}}</dd>
-
-                        <dt>{{=db.sailrig.jib_boom_material.label}}</dt>
-                        <dd>{{=rig.jib_boom_material or ''}}</dd>
-                        <dt>{{=db.sailrig.jib_sail_material.label}}</dt>
-                        <dd>{{=rig.jib_sail_material or ''}}</dd>
-                        <dt>{{=db.sailrig.jib_sail_area_dm2.label}}</dt>
-                        <dd>{{=TwoDecimal(rig.jib_sail_area_dm2) or ''}} {{=ConvertMeasurementField(db.sailrig, rig, 'jib_sail_area_dm2')}}</dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+    <div class="item-main">
+        <div class="item-side">{{=item_photo(rig.img, rig.rigname)}}</div>
+        <div class="item-cards">
+            {{=item_facts([measure('mast_length_mm'), material('mast_material'),
+                measure('main_boom_length_mm'), material('main_boom_material'), material('main_sail_material'), measure('main_sail_area_dm2'),
+                measure('jib_boom_length_mm'), material('jib_boom_material'), material('jib_sail_material'), measure('jib_sail_area_dm2')])}}
+            <div class="card">
+                <div class="card-header"><h5 class="card-title">Drawing</h5></div>
+                <div class="card-body rig-drawing">
             <svg version="1.1" width="560.034" height="564.65656" viewBox="0 0 560.034 564.65656" xml:space="preserve" id="svg92" sodipodi:docname="rig.svg" inkscape:version="1.2 (dc2aedaf03, 2022-05-15)" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DDD/sodipodi-0.ddd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
                 <sodipodi:namedview id="namedview94" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" inkscape:showpageshadow="2" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1" showgrid="false" inkscape:zoom="1.8725536" inkscape:cx="23.76434" inkscape:cy="495.57994" inkscape:window-width="1920" inkscape:window-height="1017" inkscape:window-x="-8"
                                     inkscape:window-y="32"
@@ -133,10 +93,11 @@
                 </g>
 
             </svg>
+                </div>
+            </div>
+            {{if rig.notes:}}
+            {{=item_card('Notes', DIV(rig.notes, _class='card-body'), wide=True)}}
+            {{pass}}
         </div>
-    </div>
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        {{=editButton('sailrig', 'update', rig.id)}}
-        {{=deleteItemButton('sailrig', rig.id)}}
     </div>
 </div>

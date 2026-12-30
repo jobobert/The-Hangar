@@ -1,17 +1,11 @@
 {{extend 'layout.html'}}
 
+<div class="item-page">
+    {{=item_head('battery', battery.name, battery.id, table='battery')}}
 
-<div class=" index-page">
-
-    <div class="row">
-        <h2>{{=controller_icon('battery', 48)}} {{=battery.name}}</h2>
-    </div>
-
-
-    <div class="row">
-        <div class="col-12 col-md-6">
-
-            <table class="battery mb-5">
+    <div class="item-main">
+        <div class="item-side">
+            <table class="battery">
                 <tr>
                     <td colspan="3" class="battery-voltage">{{=battery.voltage}}V</td>
                 </tr>
@@ -28,32 +22,8 @@
                 </tr>
             </table>
         </div>
-
-        <div class="col-12 col-md-6">
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Associated Models</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="list-group">
-                        {{if models:}}
-                        {{for model in models:}}
-                        {{=modelListItem(model, img=True)}}
-                        {{pass}}
-
-                        {{else:}}
-                        No models use this protocol
-                        {{pass}}
-                    </ul>
-                </div>
-            </div>
+        <div class="item-cards">
+            {{=item_list('Models', [modelListItem(m, img=True) for m in models], 'Not used on any models yet.')}}
         </div>
-    </div>
-
-    <div class="row mb-5"></div>
-
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        {{=editButton('battery', 'update', battery.id)}}
-        {{=deleteItemButton('battery', battery.id)}}
     </div>
 </div>

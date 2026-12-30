@@ -1,131 +1,55 @@
 {{extend 'layout.html'}}
 
-{{for comp in component:}}
-<div class=" index-page">
-    <div class="row">
-        <h2>{{=controller_icon('component', 48)}} {{=comp.name}}</h2>
-    </div>
+{{comp = component.first()}}
+{{facts = [('Type', comp.componenttype), ('Subtype', comp.componentsubtype), ('Owned', comp.ownedcount),
+         ('Remaining', comp.get_remainingcount()), ('Stored at', comp.storedat)]
+for key in comp.__dict__:
+    if key.startswith('attr_') and comp[key]:
+        field = db.component[key]
+        if field.type == 'double':
+            facts.append(item_measure('component', comp, key))
+        elif field.type.startswith('reference'):
+            facts.append((field.label, getattr(comp[key], 'name', comp[key])))
+        else:
+            facts.append((field.label, comp[key]))
+        pass
+    pass
+pass}}
 
+<div class="item-page">
+    {{=item_head('component', comp.name, comp.id, badge=comp.componenttype, table='component')}}
 
-    <div class="row">
-        {{# Image column always renders (download falls back to the placeholder) so notes stay at 50% either way — every component page keeps the same shape. }}
-        <div class="col mb-5 ">
-            <img class="" style="max-width: 200px;" src="{{=URL('default', 'download', args=comp.img)}}" alt="Card image cap">
-        </div>
-        <div class="col mb-5 ">
-            {{=MARKMIN(comp.notes)}}
-        </div>
-    </div>
+    <div class="item-main">
+        <div class="item-side">{{=item_photo(comp.img, comp.name)}}</div>
+        <div class="item-cards">
+            {{=item_facts(facts)}}
 
-    <div class="row mb-5">
-        <div class="row">
-            <div class="col-12 col-sm-auto mb-3">
-                <div class="card assoc-card">
-                    <div class="card-header">
-                        <h5 class="card-title">Attributes</h5>
-                    </div>
-                    <div class="card-body attribute-list">
-                        <dl>
-                            <dt>Type</dt>
-                            <dd>{{=comp.componenttype}}</dd>
-                            {{if comp.componentsubtype:}}
-                            <dt>Subtype</dt>
-                            <dd>{{=comp.componentsubtype}}</dd>
-                            {{pass}}
-                            <dt>Owned</dt>
-                            <dd>{{=comp.ownedcount}}</dd>
-                            <dt>Remaining</dt>
-                            <dd>{{=comp.get_remainingcount()}}</dd>
-                            <dt>Stored at</dt>
-                            <dd>{{=comp.storedat}}</dd>
-                            {{for key in comp.__dict__:}}
-                            {{if key.startswith('attr_') and comp[key]:}}
-                            <dt>{{=getattr(db.component, key).label}}</dt>
-                            <dd>{{if getattr(db.component, key).type == 'double':}}
-                                {{=TwoDecimal(comp[key])}} {{=ConvertMeasurementField(db.component, comp, key)}}
-                                {{else:}}
-                                {{=comp[key]}}
-                                {{pass}}
-                            </dd>
-                            {{pass}}
-                            {{pass}}
-                        </dl>
-                    </div>
-                </div>
-            </div> 
-            {{if comp.attachment:}}
-            <div class="col-12 col-sm-auto mb-3">
-                <div class="card assoc-card">
-                    <div class="card-header">
-                        <h5 class="card-title">Attachment</h5>
-                    </div>
-                    <div class="card-body">
-                        <ul>
-
-                            {{(filename, file) = db.component.attachment.retrieve(comp.attachment)}}
-                            <li>
-                                <div class="d-inline-block attachment_icon">{{=filetype_icon(comp.attachment, 32) }}</div>
-                                <div class="d-inline-block attachment_name"><a href="{{=URL('default', 'inline' if ispdf(comp.attachment) else 'download', args=comp.attachment)}}" target="_blank">{{=filename}}</a></div>
-                                <div class="d-inline-block">{{=comp.showAttachmentPopup()}}</div>
-                            </li>
-                        </ul>
+            <div class="card">
+                <div class="card-header"><h5 class="card-title">Models</h5></div>
+                {{if modelCount:}}
+                <ul class="list-group list-group-flush">
+                    {{for model in modelCount:}}
+                    {{=modelListItem(modelIDs[model], img=True, label=f'{model} ({modelCount[model]})')}}
+                    {{pass}}
+                </ul>
+                {{else:}}
+                <div class="card-body text-muted">Not used on any models yet.</div>
+                {{pass}}
+                <div class="card-footer">
+                    <a class="btn btn-outline-secondary" data-toggle="collapse" href="#collapseform_component" role="button" aria-expanded="{{='true' if addform.errors else 'false'}}" aria-controls="collapseform_component">Add to a model</a>
+                    <div class="collapse mt-3{{=' show' if addform.errors else ''}}" id="collapseform_component">
+                        {{=addform}}
                     </div>
                 </div>
             </div>
-            {{pass}}
 
-            <div class="col-12 col-sm-auto mb-3">
-                <div class="card assoc-card">
-                    <div class="card-header">
-                        <h5 class="card-title">Associated Models</h5>
-                    </div>
-                    <div class="card-body">
-                        <ul class="list-group">
-
-                            {{if modelCount:}}
-                            {{for model in modelCount:}}
-                            {{=modelListItem(modelIDs[model], img=True, label=f'{model} ({modelCount[model]})')}}
-                            {{pass}}
-
-                            {{else:}}
-                            No models use this protocol
-                            {{pass}}
-                        </ul>
-                    </div>
-                    <div class="card-footer">
-                        <div class=" m-2 ">
-                            <a class="btn btn-primary" data-toggle="collapse" href="#collapseform_component" role="button" aria-expanded="false" aria-controls="collapseform_component">Add</a>
-                        </div>
-                        <div class=" m-2 collapse " id="collapseform_component">
-                            {{=addform}}
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {{=item_attachment(db.component.attachment, comp.attachment)}}
 
             {{if flitetimes:}}
-            <div class="col-12 col-sm-auto mb-3">
-                <div class="card assoc-card">
-                    <div class="card-header">
-                        <h5 class="card-title">Flight Times</h5>
-                    </div>
-                    <div class="card-body">
-                        <ul>
-                            {{for f in flitetimes:}}
-                            <li>{{=f.model.name}} flying for {{=f.get_minutes()}} minutes</li>
-                            {{pass}}
-                        </ul>
-                    </div>
-                </div>
-            </div>
+            {{=item_list('Flight Times', [LI(f'{f.model.name} flying for {f.get_minutes()} minutes', _class='list-group-item') for f in flitetimes], '')}}
             {{pass}}
+
+            {{=item_notes(comp.notes)}}
         </div>
     </div>
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        <a class="btn btn-primary" href="{{=URL('component','update',args=comp.id,extension='html')}}">Edit</a>
-        {{=deleteItemButton('component', comp.id)}}
-    </div>
 </div>
-
-
-{{pass}}

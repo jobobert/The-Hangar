@@ -1,119 +1,22 @@
 {{extend 'layout.html'}}
 
-{{for transmitter in transmitters:}}
-<div class="index-page">
-    <div class="row">
-        <h2>{{=controller_icon('transmitter', 48)}} {{=transmitter.name}}</h2>
-    </div>
-    {{if transmitter.nickname:}}
-    <div class="row">
-        <h4>{{=transmitter.nickname}}</h4>
-    </div>
-    {{pass}}
+{{transmitter = transmitters.first()}}
+{{t = db.transmitter}}
+<div class="item-page">
+    {{=item_head('transmitter', transmitter.name, transmitter.id, subtitle=transmitter.nickname, table='transmitter')}}
 
-    <div class="row mt-5">
-        <div class="col-sm-3">
-            <img class="" style="max-width: 200px;" src="{{=URL('default', 'download', args=transmitter.img)}}" alt="Card image cap">
+    <div class="item-main">
+        <div class="item-side">{{=item_photo(transmitter.img, transmitter.name)}}</div>
+        <div class="item-cards">
+            {{=item_facts([(t[f].label, transmitter[f]) for f in ('manufacturer', 'model', 'processor', 'radio_processor', 'radio_firmware', 'serial', 'os', 'os_version')]
+                + [('Protocols', ', '.join(p.name for p in transmitter.protocol or []) or 'None identified'),
+                   (t.can_export_config.label, bool(transmitter.can_export_config))], title='Properties')}}
+            {{=item_list('Models', [modelListItem(m, img=True) for m in models], 'No models use this transmitter yet.')}}
+            {{=item_attachment(t.attachment, transmitter.attachment)}}
+            {{=item_notes(transmitter.notes)}}
         </div>
-        <div class="row">
-            <div class="col-12 col-md-6 col-lg-4 mb-3">
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Properties</h5>
-                </div>
-                <div class="card-body attribute-list">
-                    <dl>
-
-
-
-                        <dt>{{=db.transmitter.manufacturer.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.manufacturer}}</dd>
-                        <dt>{{=db.transmitter.model.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.model}}</dd>
-                        <dt>{{=db.transmitter.processor.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.processor}}</dd>
-                        <dt>{{=db.transmitter.radio_processor.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.radio_processor}}</dd>
-                        <dt>{{=db.transmitter.radio_firmware.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.radio_firmware}}</dd>
-                        <dt>{{=db.transmitter.serial.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.serial}}</dd>
-                        <dt>{{=db.transmitter.os.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.os}}</dd>
-                        <dt>{{=db.transmitter.os_version.label}}</dt>
-                        <dd class="ml-1">{{=transmitter.os_version}}</dd>
-                        <dt class="d-block">Protocols</dt>
-                        {{if transmitter.protocol:}}
-                        {{for p in transmitter.protocol:}}
-                        <dd class="ml-1">{{=p.name}}</dd>
-                        {{pass}}
-                        {{else:}}
-                        <dd class="ml-1">No Protocols Identified</dd>
-                        {{pass}}
-                        <dt>{{=db.transmitter.can_export_config.label}}</dt>
-                        <dd class="ml-1">{{='Yes' if transmitter.can_export_config else 'No'}}</dd>
-                    </dl>
-                </div>
-            </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-4 mb-3">
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Associated Models</h5>
-                </div>
-                <div class="card-body">
-
-                    {{if models:}}
-                    <ul class="list-group">
-                        {{for model in models:}}
-                        {{=modelListItem(model, img=True)}}
-                        {{pass}}
-                    </ul>
-                    {{else:}}
-                    No models use this protocol
-                    {{pass}}
-
-                </div>
-            </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-4 mb-3">
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Attachment</h5>
-                </div>
-                <div class="card-body">
-                    {{if transmitter.attachment:}}
-                    {{(filename, file) = db.transmitter.attachment.retrieve(transmitter.attachment)}}
-
-                    <ul class="list-group">
-                        {{=attachmentListItem(transmitter.attachment, True, filename)}}
-                    </ul>
-                    {{else:}}
-                    No Attachments
-                    {{pass}}
-                </div>
-            </div>
-            </div>
-        </div>
-
-        
-    </div>
-    <div class="row mb-5">
-        <div class="col-9">
-            {{=MARKMIN(transmitter.notes)}}
-        </div>
-    </div>
-
-
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        <a class="btn btn-primary" href="{{=URL('transmitter','update',args=transmitter.id,extension='html')}}">Edit</a>
-        {{=deleteItemButton('transmitter', transmitter.id)}}
     </div>
 </div>
-
-{{pass}}
 
 <div class="row mt-3">
     <div class="col-12">

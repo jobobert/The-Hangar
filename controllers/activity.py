@@ -117,9 +117,11 @@ def update():
 
     response.title = "Update/Add Activity"
 
-    activity_id = VerifyTableID('activity', request.args(0), URL('activity', 'listview'), prefer_referer=True)
+    # No id means a new activity (New > Activity, and Create on the list).
+    activity_id = VerifyTableID('activity', request.args(0), URL('activity', 'listview'),
+                                prefer_referer=True) if request.args(0) else None
 
-    existing = db.activity(activity_id)
+    existing = db.activity(activity_id) if activity_id else None
     model_id = existing.model if existing else None
 
     apply_activity_labels(model_id)
@@ -130,8 +132,9 @@ def update():
             session.flash = "Activity Deleted"
             redirect(URL('model', 'index', args=model_id))
         else:
-            session.flash = "Activity Updated"
-            redirect(URL('model', 'index', args=form.vars.model))
+            session.flash = "Activity Updated" if activity_id else "New Activity Added"
+            redirect(URL('model', 'index', args=form.vars.model) if form.vars.model
+                     else URL('activity', 'listview'))
 
     elif form.errors:
         response.flash = "Error Adding New Activity "

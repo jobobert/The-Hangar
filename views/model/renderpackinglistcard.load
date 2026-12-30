@@ -1,174 +1,80 @@
 <script src="{{=URL('static','js/qrcode.min.js')}}"></script>
 
-<div class="card model-card-pl mb-2 test">
-    <div class="row mb-2">
-        <div class="col-12">
+{{# (heading, lines) pairs; the switches load separately below }}
+{{lists = [
+    ("Don't Forget", ['Removable ' + n for n, on in (('Wings', model.attr_plane_rem_wings), ('Wing Tube', model.attr_plane_rem_wing_tube),
+        ('Struts', model.attr_plane_rem_struts), ('Dive Planes', model.attr_boat_rem_planes)) if on]),
+    ('Hardware', [SPAN('(%s) ' % (hw.quantity or 0), B('x'.join(str(v) for v in (hw.diameter, hw.length_mm) if v)), ' ', hw.hardwaretype or '',
+        ' for ' + hw.purpose if hw.purpose else '') for hw in hardware]),
+    ('Propellers', [p.item for p in propellers]),
+    ('Sail Rigs', rigs),
+    ('Tools', [t.tool.name for t in tools]),
+    ('Support Items', [i.item for i in support_items])]
+rotors = []
+if model.attr_multi_rotor_count:
+    if model.attr_copter_mainrotor_length:
+        rotors.append(SPAN(B('(%s) ' % (model.attr_multi_rotor_count * (model.attr_copter_blade_count or 1))), f'{model.attr_copter_mainrotor_length}mm main rotors'))
+        pass
+    if model.attr_copter_tailrotor_span:
+        rotors.append(SPAN(B('(%s) ' % (model.attr_copter_tailrotor_blade_count or 1)), f'{model.attr_copter_tailrotor_span}mm tail rotors'))
+        pass
+    pass
+lists.insert(3, ('Rotors', rotors))
+}}
+
+<div class="field-card">
+    <div class="field-card-head">
+        <div>
             <h3>{{=model.name}}</h3>
-        </div>
-    </div>
-
-    <div class="row  mb-2">
-        <div class="col-12 col-md-4 ">
-            {{if model.transmitter:}}
-            <h5 class="">Transmitter</h5>
-            <div class="ml-2">
-                {{=model.transmitter.nickname}}
+            <div class="field-card-key">
+                {{if model.transmitter:}}
+                <div><h4>Transmitter</h4><p>{{=model.transmitter.nickname or model.transmitter.name}}</p></div>
+                {{pass}}
+                <div>
+                    <h4>Batteries</h4>
+                    {{for battery in batteries:}}
+                    <p>({{=battery.quantity or 0}}) {{=battery.battery.name}}</p>
+                    {{pass}}
+                    {{if not batteries:}}<p>No Batteries</p>{{pass}}
+                </div>
             </div>
-            {{pass}}
-
-            <h5 class="">Batteries</h5>
-            {{if batteries:}}
-            {{for battery in batteries:}}
-            <div class="ml-2">({{=battery.quantity or 0}}) {{=battery.battery.name}}</div>
-            {{pass}}
-            <!--<div class="ml-2 mt-1"><b>Total: {{=battery_total}} packs</b></div>-->
-            {{else:}}
-            <div class="ml-2">No Batteries</div>
-            {{pass}}
-        </div>
-        <div class="col-12 col-md-6 ">
-            {{if model.attr_plane_rem_wings or model.attr_plane_rem_wing_tube or model.attr_plane_rem_struts or model.attr_boat_rem_planes:}}
-            <div class="row">
-                <h5 class="ml-3">Don't Forget</h5>
-            </div>
-            {{if model.attr_plane_rem_wings:}}
-            <div class="row">
-                <div class="ml-5">Removable Wings</div>
-            </div>
-            {{pass}}
-            {{if model.attr_plane_rem_wing_tube:}}
-            <div class="row">
-                <div class="ml-5">Removable Wing Tube</div>
-            </div>
-            {{pass}}
-            {{if model.attr_plane_rem_struts:}}
-            <div class="row">
-                <div class="ml-5">Removable Struts</div>
-            </div>
-            {{pass}}
-            {{if model.attr_boat_rem_planes:}}
-            <div class="row">
-                <div class="ml-5">Removable Dive Planes</div>
-            </div>
-            {{pass}}
-            {{pass}}
             {{if model.fieldnotes:}}
-            <div class="row">
-                <h5 class="ml-3">Field Notes</h5>
-            </div>
-            <div class="row">
-                <div class="ml-5">{{=model.fieldnotes}}</div>
-            </div>
+            <div class="field-card-notes"><h4>Field Notes</h4><p>{{=model.fieldnotes}}</p></div>
             {{pass}}
         </div>
-        <div class="col-12 col-md-2 " id="qrcode-{{=model.id}}">
-            <div id="qrcode" class=""></div>
-        </div>
+        <div class="field-card-qr" id="qrcode-{{=model.id}}"></div>
     </div>
 
-    <div class="row  mb-2">
-        <div class="col-12 col-md-5 ">
-            <h5 class="">Switches</h5>
-            <div class="ml-2">{{=LOAD('switch', 'renderswitches.load', args=[model.id, True], ajax=True, content='Getting Details...' )}}</div>
+    <div class="field-card-lists">
+        <div>
+            <h4>Switches</h4>
+            {{=LOAD('switch', 'renderswitches.load', args=[model.id, True], ajax=True, content='Getting Details...' )}}
         </div>
-
-        <div class="col-12 col-md-7 ">
-            <div class="row mb-2">
-                {{if hardware:}}
-                <div class="col-12 col-md-8">
-                    <h5 class="">Hardware</h5>
-                    {{for hw in hardware:}}
-                    <div class="ml-2">
-                        <div>
-                            ({{=hw.quantity}}) {{=B(hw.diameter)}}x{{=B(hw.length_mm)}} {{=hw.hardwaretype}}
-                            <div class="d-none d-md-inline-block">for {{=hw.purpose}}</div>
-                        </div>
-                    </div>
-                    {{pass}}
-                </div>
-                {{pass}}
-
-                {{if propellers:}}
-                <div class="col-12 col-md-4">
-                    <h5 class="">Propellers</h5>
-                    {{for item in propellers:}}
-                    <div class="ml-2">
-                        <div>
-                            {{=item.item}}
-                        </div>
-                    </div>
-                    {{pass}}
-                </div>
-                {{pass}}
-
-
-                {{if model.attr_multi_rotor_count and model.attr_multi_rotor_count > 0:}}
-                <div class="col-12 col-md-4">
-                    <h5 class="">Rotors</h5>
-                    <div class="ml-2">
-                        <div><b>({{=model.attr_multi_rotor_count * model.attr_copter_blade_count}})</b> {{=model.attr_copter_mainrotor_length}}mm main rotors</div>
-                        <div><b>({{=model.attr_copter_tailrotor_blade_count}}) </b> {{=model.attr_copter_tailrotor_span}}</b>mm tail rotors</div>
-
-                    </div>
-                </div>
-                {{pass}}
-
-                {{if rigs:}}
-                <div class="col-12 col-md-4">
-                    <h5 class="">Sail Rigs</h5>
-                    {{for rig in rigs:}}
-                    <div class="ml-2">
-                        <div>
-                            {{=rig}}
-                        </div>
-                    </div>
-                    {{pass}}
-                </div>
-                {{pass}}
-
-            </div>
-            <div class="row mb-2">
-                {{if tools:}}
-                <div class="col-12 col-md-4">
-                    <h5 class="">Tools</h5>
-                    {{for tool in tools:}}
-                    <div class="ml-2">
-                        <div>
-                            {{=tool.tool.name}}
-                        </div>
-                    </div>
-                    {{pass}}
-                </div>
-                {{pass}}
-
-                {{if support_items:}}
-                <div class="col-12 col-md-4">
-                    <h5 class="">Support Items</h5>
-                    {{for item in support_items:}}
-                    <div class="ml-2">
-                        <div>
-                            {{=item.item}}
-                        </div>
-                    </div>
-                    {{pass}}
-                </div>
-                {{pass}}
-
-
-            </div>
+        {{for heading, lines in lists:}}
+        {{if lines:}}
+        <div>
+            <h4>{{=heading}}</h4>
+            {{for line in lines:}}<p>{{=line}}</p>{{pass}}
         </div>
+        {{pass}}
+        {{pass}}
     </div>
-
 </div>
 
-
-
-
 <script type="text/javascript">
-    new QRCode(
-        document.getElementById("qrcode-{{=model.id}}"), {
-        text: "{{=URL('model', 'index.html', args = model.id)}}",
-        width: 128,
-        height: 128,
-    });
+    /* Drawn as SVG. The library's own output is read back from a canvas, which
+       privacy browsers such as LibreWolf scramble into stripes. */
+    (function () {
+        var code = new QRCode(document.createElement('div'), {
+            text: "{{=XML(URL('model', 'index.html', args=model.id, scheme=True, host=True))}}",
+            correctLevel: QRCode.CorrectLevel.M
+        })._oQRCode;
+        var n = code.getModuleCount(), d = '';
+        for (var r = 0; r < n; r++)
+            for (var c = 0; c < n; c++)
+                if (code.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+        document.getElementById("qrcode-{{=model.id}}").innerHTML =
+            '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR code for this model">' +
+            '<rect x="-2" y="-2" width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    })();
 </script>

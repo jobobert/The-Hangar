@@ -602,17 +602,12 @@ def atthefield():
         'Other': 'o'
     }
   
-    # mark the active filter, if there is one...
-    filter = DIV()
-    for x,y in filters.items():
-        _class = 'btn '
-        if request.vars['f'] == y:
-            _class += 'btn-primary'
-        else:
-            _class += 'btn-outline-primary'
-        filter.append(A(x, _href=URL('model', 'atthefield', args=request.args, vars=dict(f=y)), _class=_class))
-        
-    #DIV(A("Flying", _href="", _class="btn btn-secondary"), A("Boating", _href="", _class="btn btn-secondary"))
+    # mark the active filter; with none, that is All
+    current = request.vars['f'] if fq else ''
+    filter = DIV(_class='th-chips')
+    for x, y in [('All', '')] + list(filters.items()):
+        filter.append(A(x, _class='th-chip active' if y == current else 'th-chip',
+                        _href=URL('model', 'atthefield', args=request.args, vars=dict(f=y) if y else {})))
 
     return dict(content=rows, filter=filter)
 

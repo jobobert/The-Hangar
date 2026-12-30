@@ -1,3 +1,4 @@
 {{# Theme stylesheet plus any admin/appearance overrides. Screen only: print keeps its own look. }}
+<link rel="stylesheet" href="{{=URL('static','css/fonts.css', vars=dict(v=static_cachebust('css/fonts.css')))}}" />
 <link rel="stylesheet" media="screen" href="{{=URL('static','css/theme.css', vars=dict(v=static_cachebust('css/theme.css')))}}" />
 {{=theme_css()}}

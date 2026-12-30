@@ -1,85 +1,34 @@
 {{extend 'layout.html'}}
 
-<div class="container ">
-    <div class="row library-header">
-        <div class="col-sm-12">
-            <div class="d-inline">{{=library_type_icon(article,32)}}</div>
-            {{=DIV(H1(article.name),_class="d-inline-block")}}
-        </div>
-    </div>
-    <div class="row library-header">
-        <div class="col-sm-12">
-            {{=DIV(I(article.summary), _class="pl-5")}}
-        </div>
-    </div>
-    <div class="row library-header">
-        <div class="col-sm-6">{{=B("Author:")}} {{=article.author}}</div>
-        <div class="col-sm-6 ">{{=B("Source:")}} {{=article.articlesource}}</div>
+<div class="item-page item-article">
+    {{=item_head('library', article.name, article.id, badge=article.articletype, subtitle=article.summary,
+                 more=A('Add Item', _href=URL('library', 'update', extension='html'), _class='btn btn-outline-secondary'))}}
+
+    <div class="item-meta">
+        {{if article.author:}}<span><b>Author</b> {{=article.author}}</span>{{pass}}
+        {{if article.articlesource:}}<span><b>Source</b> {{=article.articlesource}}</span>{{pass}}
+        {{=makeTagList(article.tags, 'th-row-tags ml-0')}}
     </div>
 
-    {{if article.tags:}}
-    <div class="row library-header pl-2">
-        {{=makeTagList(article.tags, "pl-2")}}
-    </div>
-    {{pass}}
-
-    {{if article.attachment:}}
-    <div class="row library-header p-2">
-        <div class="col-sm-12">
-            <div class="d-inline-block">
-                <a href="{{=URL('default', 'download', args=article.attachment)}}">
-                    {{try:}}
-                    {{=filetype_icon(article.attachment, 32) }}
-
-                    {{(filename, file) = db.article.attachment.retrieve(article.attachment)}}
-
-                    {{=filename}}
-                    {{except Exception as e:}}
-                    Error getting the attachment
-                    {{pass}}
-                </a>
-            </div>
-            <div class="d-inline-block">{{=article.showAttachmentPopup()}}</div>
-        </div>
-    </div>
-    {{pass}}
-
-    {{if article.img:}}
-    <div class="row pt-5">
-        <div class="col-sm-12">
-            <img src="{{=URL('default', 'download', args=article.img)}}" alt="Image" />
-        </div>
-    </div>
-    {{pass}}
-
-    <div class="row pt-5">
-        <div class="col-sm-12">
-            {{if article.notes:}}
-            {{=MARKMIN(article.notes)}}
-            {{else:}}
-            <h2>No content found, edit now</h2>
-            {{pass}}
-        </div>
-    </div>
-
-    <div class="row">
-        
-        {{if isimage(article.attachment):}}
-        <img class="img-thumbnail rounded w-100"
-             src="{{=URL('default', 'download', args=article.attachment)}}" alt="Attachment" />
-        {{elif ispdf(article.attachment):}}
-        <embed src="{{=URL('default', 'inline', args=article.attachment)}}"
-               type="application/pdf" width="100%" height="900px"
-               style="min-height:500px;">
+    <div class="item-cards">
+        {{if article.img:}}
+        <img class="item-wide item-article-img" src="{{=URL('default', 'download', args=article.img)}}" alt="">
         {{pass}}
-        
-        
-    </div>
 
-    <div class="row pl-5 p-2 fixed-bottom">
-        <div class="col">
-            {{=editButton('library', 'update', article.id)}}
-            <a class="btn btn-primary" href="{{=URL('library','update',extension='html')}}">Add Item</a>
-        </div> 
+        {{if article.notes:}}
+        <div class="card item-wide"><div class="card-body">{{=MARKMIN(article.notes)}}</div></div>
+        {{elif not article.attachment:}}
+        <p class="item-wide text-muted">No content yet. Use Edit to add some.</p>
+        {{pass}}
+
+        {{if article.attachment:}}
+        <div class="item-wide">{{=item_attachment(db.article.attachment, article.attachment)}}</div>
+        {{if isimage(article.attachment):}}
+        <img class="item-wide item-article-img" src="{{=URL('default', 'download', args=article.attachment)}}" alt="Attachment">
+        {{elif ispdf(article.attachment):}}
+        <embed class="item-wide" src="{{=URL('default', 'inline', args=article.attachment)}}"
+               type="application/pdf" width="100%" height="900" style="min-height:500px;">
+        {{pass}}
+        {{pass}}
     </div>
 </div>

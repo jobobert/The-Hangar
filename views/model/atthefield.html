@@ -1,31 +1,38 @@
 {{extend 'layout.html'}}
 
+<div class="th-list-head">
+    <h2>{{=controller_icon('model', 48)}} At the Field</h2>
+</div>
 
-<div class="row">
-    <div class="col-md-12 mb-2">
-        {{=filter}}
+{{=filter}}
+
+{{if content:}}
+<div class="th-list th-list-field">
+    <div class="row th-row th-row-head">
+        <div class="th-cell-thumb">&nbsp;</div>
+        <div class="col">{{=db.model.name.label}}</div>
+        <div class="col-2 d-none d-sm-block">Logged</div>
+        <div class="th-actions">Actions</div>
     </div>
-</div>
-<div class="row">
-    <div class="col-md-12">
-        {{for row in content:}}
-        <div class="row border-bottom my-2 align-items-center">
-            <div class="col-auto">
-                <img src="{{=URL('default', 'download', args=row.model.img)}}" style="width:48px;height:48px;object-fit:cover;">
-            </div>
-            <div class="col">
-                {{=row.model.name}}
-            </div>
-            <div class="col-auto text-muted">
-                {{=row.model.get_flightcount()}}
-            </div>
-            <div class="col-auto order-first order-sm-last">
-                <a href="{{=URL('activity', 'addflight', args=[row.model.id])}}" class="btn btn-primary">+1</a>
-                <a href="{{=URL('activity', 'addcrash', args=[row.model.id])}}" class="btn btn-outline-danger">{{=activity_icon('crash', 20)}}</a>
-                <a href="{{=URL('model', 'index', args=[row.model.id])}}" class="btn btn-outline-secondary">{{=controller_icon('model', 20)}}</a>
-            </div>
+    {{for row in content:}}
+    {{link = URL('model', 'index', args=[row.model.id])}}
+    {{logged = row.model.get_flightcount()}}
+    <div class="row th-row">
+        <a class="th-cell-thumb" href="{{=link}}" tabindex="-1" aria-hidden="true">{{=thumbIMG(row.model.img, 48, 'th-thumb')}}</a>
+        <div class="col">
+            <a class="th-row-name" href="{{=link}}">{{=row.model.name}}</a>
+            <div class="th-row-note d-sm-none">{{=logged}} logged</div>
         </div>
-        {{pass}}
+        <div class="col-2 d-none d-sm-block">{{=logged}}</div>
+        <div class="th-actions">
+            <a href="{{=URL('activity', 'addflight', args=[row.model.id])}}" class="btn btn-primary" title="Log one">+1</a>
+            <a href="{{=URL('activity', 'addcrash', args=[row.model.id])}}" class="btn btn-danger" title="Log a crash">{{=activity_icon('crash', 24)}}</a>
+            {{# On a phone the name and picture open the model, which leaves room for the name }}
+            <span class="d-none d-sm-inline">{{=viewButton('model', 'index', [row.model.id])}}</span>
+        </div>
     </div>
+    {{pass}}
 </div>
- 
+{{else:}}
+<p class="text-muted">No models ready to go out here.</p>
+{{pass}}

@@ -1,55 +1,18 @@
 {{extend 'layout.html'}}
 
-<div class=" index-page">
-    <div class="row">
-        <p>This needs to be a calendar</p>
-    </div>
+<div class="item-page">
+    {{=item_head('activity', activity_label(activity) or 'Activity', activity.id, subtitle=activity.activitydate)}}
 
-    <div class="row">
-        <h2>{{=controller_icon('activity', 48)}} Activity</h2>
-    </div>
-
-    <div class="row">
-        <div class="col-12 col-sm-6">
-            <div style="overflow-x:auto">
-            <table>
-                <tr>
-                    <td><strong>{{=getattr(db.activity, 'activitydate').label}}</strong></td>
-                    <td>{{=activity.activitydate}}</td>
-                </tr>
-                <tr>
-                    <td><strong>Model</strong></td>
-                    <td>{{=activity.model.name}}</td>
-                </tr>
-                <tr>
-                    <td><strong>{{=getattr(db.activity, 'activitytype').label}}</strong></td>
-                    <td>{{=activity_label(activity)}}</td>
-                </tr>
-                <tr>
-                    <td><strong>{{=getattr(db.activity, 'duration').label}}</strong></td>
-                    <td>{{=activity.duration}}</td>
-                </tr>
-                <tr>
-                    <td><strong>{{=getattr(db.activity, 'activitylocation').label}}</strong></td>
-                    <td>{{=activity.activitylocation}}</td>
-                </tr>
-                <tr>
-                    <td colspan="3">{{=MARKMIN(activity.notes)}}</td>
-                </tr>
-            </table>
-            </div>
+    <div class="{{='item-main' if activity.img else ''}}">
+        {{if activity.img:}}
+        <div class="item-side">{{=item_photo(activity.img, 'Activity picture')}}</div>
+        {{pass}}
+        <div class="item-cards">
+            {{=item_facts([(db.activity[f].label, activity[f]) for f in ('activitydate', 'duration', 'activitylocation')])}}
+            {{if activity.model:}}
+            {{=item_list('Model', [modelListItem(activity.model.id, img=True, show_retired=True)], '')}}
+            {{pass}}
+            {{=item_notes(activity.notes)}}
         </div>
-        <div class="col-12 col-sm-6">
-            <img style="max-width: 400px;" class="card-img-top" src="{{=URL('default', 'download', args=activity.img)}}" alt="Activity Image">
-        </div>
-
-    </div>
-
-
-    <div class="row pb-5">
-    </div>
-
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        <a class="btn btn-primary" href="{{=URL('activity','update',args=activity.id,extension='html')}}">Edit</a>
     </div>
 </div>

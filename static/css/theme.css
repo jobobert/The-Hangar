@@ -24,54 +24,6 @@
     --th-display: "Barlow Condensed", "Barlow", "Segoe UI", sans-serif;
 }
 
-@font-face {
-    font-family: "Barlow";
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-    src: url(../fonts/barlow/barlow-latin-400-normal.woff2) format("woff2");
-}
-
-@font-face {
-    font-family: "Barlow";
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-    src: url(../fonts/barlow/barlow-latin-400-italic.woff2) format("woff2");
-}
-
-@font-face {
-    font-family: "Barlow";
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-    src: url(../fonts/barlow/barlow-latin-500-normal.woff2) format("woff2");
-}
-
-@font-face {
-    font-family: "Barlow";
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-    src: url(../fonts/barlow/barlow-latin-600-normal.woff2) format("woff2");
-}
-
-@font-face {
-    font-family: "Barlow Condensed";
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-    src: url(../fonts/barlow/barlow-condensed-latin-600-normal.woff2) format("woff2");
-}
-
-@font-face {
-    font-family: "Barlow Condensed";
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-    src: url(../fonts/barlow/barlow-condensed-latin-700-normal.woff2) format("woff2");
-}
-
 /* ---------- Base ---------- */
 body {
     background: var(--th-bg);
@@ -514,3 +466,14 @@ a.th-row-name:hover { color: var(--th-link); }
     .navbar.bg-dark .nav-link { padding-left: .2rem; padding-right: .2rem; }
     .navbar .th-nav-search .form-control { width: 6.7rem !important; font-size: .9rem; padding-left: .5rem; }
 }
+
+/* ---------- Single-item pages ---------- */
+.item-photo.is-blank { background: transparent; border-style: dashed; }
+
+/* The battery page draws the pack itself: a label with a header band. */
+.item-side table.battery { border-collapse: separate; border-spacing: 0; overflow: hidden; background: var(--th-panel); border: 2px solid var(--th-header); border-radius: var(--th-radius); }
+.item-side table.battery td { padding: .5rem; border-color: var(--th-line); font-size: 1.15rem; }
+.item-side table.battery td.battery-voltage { background: var(--th-header); color: var(--th-header-ink); font: 700 1.9rem var(--th-display); }
+
+/* ---------- Printable sheets, shown as paper on screen ---------- */
+.exp-sheet { background: var(--th-panel); border: 1px solid var(--th-line); border-radius: var(--th-radius); padding: 1rem 1.75rem 1.5rem; }

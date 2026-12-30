@@ -1,71 +1,15 @@
 {{extend 'layout.html'}}
 
-<div class="index-page">
-    <div class="row">
-        <h2>{{=controller_icon('wtc', 48)}} {{=wtc.name}}</h2>
-    </div>
+<div class="item-page">
+    {{=item_head('wtc', wtc.name, wtc.id, table='wtc')}}
 
-    <div class="row">
-        <div class="col-4">
-            <img class="" style="max-width: 200px;" src="{{=URL('default', 'download', args=wtc.img)}}" alt="WTC image">
+    <div class="item-main">
+        <div class="item-side">{{=item_photo(wtc.img, wtc.name)}}</div>
+        <div class="item-cards">
+            {{=item_facts([(db.wtc.make.label, wtc.make), (db.wtc.model.label, wtc.model)]
+                + [item_measure('wtc', wtc, f) for f in ('attr_length_mm', 'attr_outer_diameter_mm', 'attr_width_mm', 'attr_height_mm', 'attr_weight_oz', 'attr_ballast_capacity')])}}
+            {{=item_list('Models', [modelListItem(m.model, img=True, detail=m.notes) for m in models], 'Not used on any models yet.')}}
+            {{=item_notes(wtc.notes)}}
         </div>
-        <div class="col-8">
-            {{=MARKMIN(wtc.notes)}}
-        </div>
-
-    </div>
-    <div class="row">
-        <div class="card-deck">
-
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Attributes</h5>
-                </div>
-                <div class="card-body attribute-list">
-                    <dl>
-                        <dt>{{=db.wtc.make.label}}</dt>
-                        <dd>{{=wtc.make}}</dd>
-                        <dt>{{=db.wtc.model.label}}</dt>
-                        <dd>{{=wtc.model}}</dd>
-
-                        <dt>{{=db.wtc.attr_length_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(wtc.attr_length_mm)}} {{=ConvertMeasurementField(db.wtc, wtc, 'attr_length_mm')}}</dd>
-                        <dt>{{=db.wtc.attr_outer_diameter_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(wtc.attr_outer_diameter_mm)}} {{=ConvertMeasurementField(db.wtc, wtc, 'attr_outer_diameter_mm')}}</dd>
-                        <dt>{{=db.wtc.attr_width_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(wtc.attr_width_mm)}} {{=ConvertMeasurementField(db.wtc, wtc, 'attr_width_mm')}}</dd>
-                        <dt>{{=db.wtc.attr_height_mm.label}}</dt>
-                        <dd>{{=TwoDecimal(wtc.attr_height_mm)}} {{=ConvertMeasurementField(db.wtc, wtc, 'attr_height_mm')}}</dd>
-                        <dt>{{=db.wtc.attr_weight_oz.label}}</dt>
-                        <dd>{{=TwoDecimal(wtc.attr_weight_oz)}} {{=ConvertMeasurementField(db.wtc, wtc, 'attr_weight_oz')}}</dd>
-                        <dt>{{=db.wtc.attr_ballast_capacity.label}}</dt>
-                        <dd>{{=TwoDecimal(wtc.attr_ballast_capacity)}} {{=ConvertMeasurementField(db.wtc, wtc, 'attr_ballast_capacity')}}</dd>
-                    </dl>
-                </div>
-            </div>
-
-            <div class="card assoc-card">
-                <div class="card-header">
-                    <h5 class="card-title">Models</h5>
-                </div>
-                <div class="card-body">
-                    {{if models:}}
-                    <ul class="list-group">
-                        {{for model in models:}}
-                        {{=modelListItem(model.model, img=True, detail=model.notes)}}
-                        {{pass}}
-                    </ul>
-                    {{else:}}
-                    No Models associated with this WTC.
-                    {{pass}}
-                </div>
-            </div>
-        </div>
-    </div>
-  
-
-    <div class=" row bg-light fixed-bottom pl-5 p-2">
-        <a class="btn btn-primary" href="{{=URL('wtc', 'update', args=wtc.id)}}">Edit</a>
-        {{=deleteItemButton('wtc', wtc.id)}}
     </div>
 </div>
