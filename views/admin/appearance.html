@@ -1,0 +1,74 @@
+{{extend 'layout.html'}}
+
+<div class="row mb-3">
+    <div class="col-12"><h2>Appearance</h2></div>
+</div>
+
+<form method="post" class="row">
+    {{=form.hidden_fields()}}
+    <div class="col-12 col-lg-5 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="ap_header">Header colour</label>
+                    <input type="color" class="form-control" id="ap_header" name="header" value="{{=values['header']}}">
+                </div>
+                <div class="form-group">
+                    <label for="ap_accent">Accent colour</label>
+                    <input type="color" class="form-control" id="ap_accent" name="accent" value="{{=values['accent']}}">
+                    <small class="form-text text-muted">Main buttons, highlights and underlines</small>
+                </div>
+                <div class="form-group">
+                    <label for="ap_radius">Corner roundness: <output id="ap_radius_out" for="ap_radius">{{=values['radius']}}</output></label>
+                    <input type="range" class="w-100" id="ap_radius" name="radius" min="0" max="{{=THEME_RADIUS_MAX}}" value="{{=values['radius']}}">
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-outline-secondary" name="reset" value="1">Reset to defaults</button>
+            </div>
+        </div>
+        <p class="text-muted mt-3">The page changes as you pick. Nothing is kept until you save. Text on the header and buttons switches between light and dark to stay readable. Model state colours are not changed here.</p>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header"><h5 class="card-title">Preview</h5></div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item"><span class="nav-link active">Dynamic</span></li>
+                    <li class="nav-item"><span class="nav-link">Static</span></li>
+                </ul>
+                <ul class="list-group mb-3">
+                    <li class="list-group-item dashboard-highlight">Selected model</li>
+                    <li class="list-group-item">Another model</li>
+                </ul>
+                <span class="btn btn-primary">Main button</span>
+                <span class="btn btn-outline-secondary">Other button</span>
+                <span class="btn btn-link">Link button</span>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+(function () {
+    // Live preview only. The saved result is worked out in models/m_theme.py.
+    var root = document.documentElement.style, el = function (id) { return document.getElementById(id); };
+    function rgb(c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); }
+    function lum(c) {
+        var p = rgb(c).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+        return .2126 * p[0] + .7152 * p[1] + .0722 * p[2];
+    }
+    function ink(c) { return (lum(c) + .05) / (lum('#14213a') + .05) >= 1.05 / (lum(c) + .05) ? '#14213a' : '#ffffff'; }
+    function paint() {
+        var h = el('ap_header').value, a = el('ap_accent').value, r = el('ap_radius').value;
+        root.setProperty('--th-header', h);
+        root.setProperty('--th-header-ink', ink(h));
+        root.setProperty('--th-accent', a);
+        root.setProperty('--th-accent-ink', ink(a));
+        root.setProperty('--th-accent-soft', 'rgb(' + rgb(a).map(function (v) { return Math.round(v * .2 + 204); }) + ')');
+        root.setProperty('--th-radius', r + 'px');
+        el('ap_radius_out').value = r;
+    }
+    ['ap_header', 'ap_accent', 'ap_radius'].forEach(function (id) { el(id).addEventListener('input', paint); });
+})();
+</script>

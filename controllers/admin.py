@@ -898,6 +898,26 @@ def integrity_report():
 # Model Export Settings
 # ---------------------------------------------------------------------------
 
+def appearance():
+    """Header colour, accent colour and corner roundness. Defaults and
+    validation live in models/m_theme.py."""
+    response.title = 'Appearance'
+    form = SQLFORM.factory()
+    if form.process(formname='appearance').accepted:
+        pv = request.post_vars
+        for setting, default in THEME_DEFAULTS.items():
+            value = None if pv.reset else theme_clean(setting, pv.get(setting))
+            # Only differences are stored, so later theme.css changes still apply.
+            if value is None or value == default:
+                db(db.appearance.setting == setting).delete()
+            else:
+                db.appearance.update_or_insert(db.appearance.setting == setting,
+                                               setting=setting, setting_value=str(value))
+        session.flash = 'Appearance reset to defaults' if pv.reset else 'Appearance saved'
+        redirect(URL('admin', 'appearance'))
+    return dict(form=form, values=theme_settings())
+
+
 def export_config():
     """Edit which sections the model export prints, their order, and the
     fields per section. Registry and defaults live in models/m_export.py."""

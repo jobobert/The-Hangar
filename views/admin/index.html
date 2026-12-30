@@ -86,6 +86,15 @@
         <a href="{{=URL('admin', 'export_config')}}" class="btn btn-sm btn-outline-primary">Manage</a>
     </div>
 </div>
+<div class="row border-bottom my-1 align-items-center pl-4">
+    <div class="col">Appearance
+        <br><small class="text-muted">Header and accent colours, corner roundness</small>
+    </div>
+    <div class="col-2"></div>
+    <div class="col-2">
+        <a href="{{=URL('admin', 'appearance')}}" class="btn btn-sm btn-outline-primary">Change</a>
+    </div>
+</div>
 
 {{for table_name, categories in groups:}}
 

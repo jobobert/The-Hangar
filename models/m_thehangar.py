@@ -476,8 +476,8 @@ def AttachPopup(attachment):
     if isimage(attach):
         return XML(
             f'<button type="button" popovertarget="img_{rnd}">{action_icon("OpenTab", 16)}</button>'
-            f'<div id="img_{rnd}" popover="manual" style="padding:1rem;background:white;border:1px solid #ccc;border-radius:4px;">'
-            f'<button type="button" popovertarget="img_{rnd}" popovertargetaction="hide" style="display:block;margin-bottom:.5rem;">&#x2715; Close</button>'
+            f'<div id="img_{rnd}" popover="manual" class="th-modal">'
+            f'<button type="button" popovertarget="img_{rnd}" popovertargetaction="hide" class="btn btn-sm btn-outline-secondary th-modal-close">&#x2715; Close</button>'
             f'<img src="{URL("default","download",args=attach)}" style="max-width:90vw;max-height:80vh;"/>'
             f'</div>'
         )
@@ -491,8 +491,7 @@ def AttachPopup(attachment):
             # desktop: open in popover
             f'<button type="button" popovertarget="pdf_{rnd}" class="btn btn-sm btn-outline-primary ml-1 d-none d-md-inline-block">'
             f'{action_icon("OpenTab", 16)} View</button>'
-            f'<div id="pdf_{rnd}" popover="manual" style="position:fixed;top:2vh;left:2vw;width:96vw;height:96vh;'
-            f'background:white;border:1px solid #ccc;border-radius:4px;overflow:hidden;">'
+            f'<div id="pdf_{rnd}" popover="manual" class="th-modal th-modal-full">'
             f'<div style="display:flex;flex-direction:column;height:100%;padding:0.75rem 1rem;">'
             f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-shrink:0;">'
             f'<a href="{download_url}" class="btn btn-sm btn-outline-secondary">&#x2B07; Download</a>'
@@ -505,17 +504,12 @@ def AttachPopup(attachment):
     return ""
 
 def renderModal(modal_id, title, form, label='New'):
-    style = (
-        'position:fixed;top:5vh;left:50%;transform:translateX(-50%);'
-        'padding:1rem;background:white;border:1px solid #ccc;border-radius:4px;'
-        'min-width:40vw;max-height:90vh;overflow-y:auto;'
-    )
     return XML(
         f'<button type="button" class="card-link th-new-link btn btn-link"'
         f' popovertarget="{modal_id}">{label}</button>'
-        f'<div id="{modal_id}" popover="manual" style="{style}">'
+        f'<div id="{modal_id}" popover="manual" class="th-modal">'
         f'<button type="button" popovertarget="{modal_id}" popovertargetaction="hide"'
-        f' style="display:block;margin-bottom:.5rem;">&#x2715; Close</button>'
+        f' class="btn btn-sm btn-outline-secondary th-modal-close">&#x2715; Close</button>'
         f'<h5>{title}</h5>{str(form)}</div>'
     )
 

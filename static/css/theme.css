@@ -1,0 +1,405 @@
+/* The Hangar theme. Loaded for screen only (views/_theme.html), so printed
+   pages keep their own plain styling.
+
+   CHANGE THE LOOK HERE. Header, accent and corner values can also be set in
+   Admin > Appearance, which overrides these. */
+:root {
+    --th-header: #14233f;       /* navbar */
+    --th-header-ink: #ffffff;   /* text on the navbar */
+    --th-accent: #f5b301;       /* main buttons, highlights, underlines */
+    --th-accent-ink: #14213a;   /* text on the accent */
+    --th-accent-soft: #fdf0cc;  /* selected rows */
+    --th-radius: 14px;          /* corner roundness of cards */
+
+    --th-bg: #e8eaee;           /* page behind the cards */
+    --th-panel: #ffffff;        /* cards, forms, menus */
+    --th-ink: #14213a;          /* text */
+    --th-muted: #56617a;        /* secondary text */
+    --th-line: #cfd5df;         /* borders */
+    --th-field-line: #868c96;   /* form field borders */
+    --th-link: #1d4f91;
+    --th-shadow: 0 1px 0 #b9c1ce;
+
+    --th-font: "Barlow", "Segoe UI", sans-serif;
+    --th-display: "Barlow Condensed", "Barlow", "Segoe UI", sans-serif;
+}
+
+@font-face {
+    font-family: "Barlow";
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url(../fonts/barlow/barlow-latin-400-normal.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow";
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url(../fonts/barlow/barlow-latin-400-italic.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow";
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url(../fonts/barlow/barlow-latin-500-normal.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow";
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url(../fonts/barlow/barlow-latin-600-normal.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url(../fonts/barlow/barlow-condensed-latin-600-normal.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url(../fonts/barlow/barlow-condensed-latin-700-normal.woff2) format("woff2");
+}
+
+/* ---------- Base ---------- */
+body {
+    background: var(--th-bg);
+    color: var(--th-ink);
+    font-family: var(--th-font);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--th-display);
+    font-weight: 600;
+}
+
+h5, .h5 { font-size: 1.35rem; }
+h6, .h6 { font-size: 1.15rem; }
+
+.display-4 {
+    font-weight: 700;
+    font-size: 3.5rem;
+    line-height: 1;
+}
+
+b, strong, dt, th,
+.font-weight-bold { font-weight: 600 !important; }
+
+a { color: var(--th-link); }
+a:hover { color: var(--th-ink); }
+
+.text-muted { color: var(--th-muted) !important; }
+.bg-light { background-color: var(--th-panel) !important; }
+
+.border, .border-top, .border-bottom,
+.border-secondary { border-color: var(--th-line) !important; }
+
+:focus-visible {
+    outline: 3px solid #2f7de1;
+    outline-offset: 2px;
+}
+
+/* ---------- Navbar ---------- */
+.navbar.bg-dark { background-color: var(--th-header) !important; }
+
+.navbar.bg-dark .navbar-brand,
+.navbar.bg-dark .nav-link { color: var(--th-header-ink); }
+
+.navbar .navbar-brand {
+    font-family: var(--th-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.navbar.bg-dark .nav-link { opacity: .88; }
+
+.navbar.bg-dark .nav-link:hover,
+.navbar.bg-dark .nav-link:focus,
+.navbar.bg-dark .show > .nav-link {
+    color: var(--th-header-ink);
+    opacity: 1;
+    box-shadow: inset 0 -3px var(--th-accent);
+}
+
+.navbar.bg-dark .navbar-toggler {
+    color: var(--th-header-ink);
+    border-color: currentColor;
+}
+
+/* Drawn with a mask so it follows the header text colour. */
+.navbar.bg-dark .navbar-toggler-icon {
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% no-repeat;
+    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% no-repeat;
+}
+
+.dropdown-menu {
+    border-color: var(--th-line);
+    border-radius: calc(var(--th-radius) * .65);
+    box-shadow: 0 8px 24px rgba(20, 33, 58, .18);
+}
+
+.dropdown-item { color: var(--th-ink); }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--th-accent-soft); }
+.dropdown-item:active { background: var(--th-accent); color: var(--th-accent-ink); }
+
+/* ---------- Buttons ---------- */
+.btn {
+    border-radius: calc(var(--th-radius) * .65);
+    font-weight: 500;
+}
+
+.btn-group > .btn:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.btn-group > .btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+a.btn:hover { text-decoration: none; }
+
+.btn-primary, .btn-warning,
+.btn-primary:hover, .btn-warning:hover,
+.btn-primary:focus, .btn-warning:focus,
+.btn-primary:disabled, .btn-warning:disabled,
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-warning:not(:disabled):not(.disabled):active {
+    background: var(--th-accent);
+    border-color: var(--th-accent);
+    color: var(--th-accent-ink);
+    font-weight: 600;
+}
+
+.btn-primary:hover, .btn-warning:hover { filter: brightness(.94); }
+
+.btn-default,
+.btn-outline-primary, .btn-outline-secondary {
+    background: var(--th-panel);
+    border-color: var(--th-line);
+    color: var(--th-ink);
+}
+
+.btn-default:hover,
+.btn-outline-primary:hover, .btn-outline-secondary:hover {
+    background: var(--th-panel);
+    border-color: var(--th-muted);
+    color: var(--th-ink);
+}
+
+.btn-outline-primary:not(:disabled):not(.disabled).active,
+.btn-outline-primary:not(:disabled):not(.disabled):active,
+.btn-outline-secondary:not(:disabled):not(.disabled).active,
+.btn-outline-secondary:not(:disabled):not(.disabled):active {
+    background: var(--th-ink);
+    border-color: var(--th-ink);
+    color: #fff;
+}
+
+.btn-link,
+.btn-link:hover,
+a.card-link {
+    color: var(--th-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--th-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+.btn:focus, .btn.focus { box-shadow: 0 0 0 .2rem rgba(47, 125, 225, .4); }
+
+/* ---------- Cards ---------- */
+.card, .list-group, .alert, .modal-content {
+    border-radius: var(--th-radius);
+}
+
+.card {
+    background: var(--th-panel);
+    border-color: var(--th-line);
+    box-shadow: var(--th-shadow) !important;
+}
+
+.card-header:first-child { border-radius: calc(var(--th-radius) - 1px) calc(var(--th-radius) - 1px) 0 0; }
+.card-footer:last-child { border-radius: 0 0 calc(var(--th-radius) - 1px) calc(var(--th-radius) - 1px); }
+
+div.card-header, .card-header {
+    background-color: var(--th-panel);
+    border-bottom: 1px solid var(--th-line);
+    padding-bottom: .75rem;
+}
+
+div.card-title, .card-header > .card-title {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.card-footer {
+    background: transparent;
+    border-top-color: var(--th-line);
+}
+
+div.model-card::after { display: none; }
+
+.list-group-item {
+    background: var(--th-panel);
+    border-color: var(--th-line);
+}
+
+.model_category_row_dynamic, .model_category_row_remotecontrol,
+.model_category_background_dynamic, .model_category_background_remotecontrol { background-color: rgba(186, 19, 33, .16); }
+.model_category_row_nonmodel, .model_category_background_nonmodel { background-color: rgba(186, 94, 19, .18); }
+.model_category_row_static, .model_category_background_static { background-color: rgba(27, 19, 186, .13); }
+
+.model_detail_row, .model_transmitter, .library-header,
+td.battery-voltage, td.battery-ownedcount { background-color: #eef0f4; }
+
+.model-summary { border-bottom-color: var(--th-line); }
+
+/* ---------- Page headings ---------- */
+div.update-page h2, div.index-page h2,
+div.update-page h3, div.index-page h3 {
+    color: var(--th-ink);
+    border-bottom-color: var(--th-accent);
+}
+
+/* ---------- Tabs, badges, pagination ---------- */
+.nav-tabs { border-bottom: 2px solid var(--th-line); }
+
+.nav-tabs .nav-link {
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: var(--th-ink);
+}
+
+.nav-tabs .nav-link:hover { border-color: var(--th-line); }
+
+.nav-tabs .nav-link.active {
+    background: transparent;
+    border-color: var(--th-accent);
+    color: var(--th-ink);
+    font-weight: 600;
+}
+
+.nav-pills .nav-link.dashboard-tab {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    color: var(--th-ink);
+    font-weight: 500;
+}
+
+.nav-pills .nav-link.active.dashboard-tab {
+    background: transparent;
+    border-color: var(--th-accent);
+    color: var(--th-ink);
+    font-weight: 600;
+}
+
+.badge { font-weight: 600; }
+.badge-primary { background: var(--th-header); color: var(--th-header-ink); }
+.badge-info { background: #dbe6f5; color: #173b6c; }
+.badge-secondary { background: #dfe3ea; color: var(--th-ink); }
+
+.page-link { color: var(--th-ink); }
+.page-item.active .page-link {
+    background: var(--th-accent);
+    border-color: var(--th-accent);
+    color: var(--th-accent-ink);
+}
+
+/* ---------- Tables and lists ---------- */
+.table, .table td, .table th { border-color: var(--th-line); }
+.table { color: var(--th-ink); }
+.table .thead-light th { background: #eef0f4; border-color: var(--th-line); color: var(--th-ink); }
+.table-hover tbody tr:hover,
+div.web2py_htmltable table tr:hover { background: var(--th-accent-soft); }
+
+.th-listview-header { background-color: #d9dee7; }
+.th-listview-subheader { background-color: #eef0f4; }
+
+.dashboard-highlight { background-color: var(--th-accent-soft); font-weight: 600; }
+.dashboard-highlight:after { content: none; }
+.dashboard-side .list-group-item { background-color: var(--th-panel); }
+.dashboard-side .list-group-item.dashboard-highlight { background-color: var(--th-accent-soft); }
+
+/* ---------- Forms ---------- */
+.form-control, input[type=text].string {
+    border-color: var(--th-field-line);
+    border-radius: calc(var(--th-radius) * .5);
+    color: var(--th-ink);
+}
+
+.form-control:focus {
+    border-color: #2f7de1;
+    box-shadow: 0 0 0 .2rem rgba(47, 125, 225, .3);
+    color: var(--th-ink);
+}
+
+input[type=checkbox], input[type=radio] { accent-color: var(--th-header); }
+
+.th_form_field_calc, .model_form_field_calc { background-color: #f1f3f6; }
+
+.filterform {
+    background-color: var(--th-panel);
+    border: 1px solid var(--th-line);
+    border-radius: var(--th-radius);
+    padding: 1rem;
+}
+
+.navbar .th-nav-search .form-control { border-color: transparent; }
+
+/* Save bar */
+.row.fixed-bottom {
+    margin: 0;
+    border-top: 1px solid var(--th-line);
+}
+
+.markItUp .markItUpEditor { border-color: var(--th-field-line); }
+
+/* ---------- Pop-ups and messages ---------- */
+.th-modal, .help_popover, .img-editor, .modal-content {
+    background: var(--th-panel);
+    border: 1px solid var(--th-line);
+    border-radius: var(--th-radius);
+    color: var(--th-ink);
+}
+
+.help_popover { border-top: 6px solid var(--th-accent); }
+
+.th-modal::backdrop, .img-editor::backdrop { background: rgba(20, 33, 58, .55); }
+
+div.w2p_flash.alert {
+    background-color: var(--th-panel);
+    border: 1px solid var(--th-line);
+    border-left: 6px solid var(--th-accent);
+    box-shadow: 0 8px 24px rgba(20, 33, 58, .2);
+    color: var(--th-ink);
+    opacity: 1 !important;
+}
+
+.footer { background: transparent; color: var(--th-muted); }
+
+/* ---------- Calendar and search builder ---------- */
+.fc-toolbar h2 { font-size: 1.75rem; }
+.fc .fc-button-primary { background: var(--th-header); border-color: var(--th-header); color: var(--th-header-ink); }
+#calendar { background: var(--th-panel); padding: 1rem; border-radius: var(--th-radius); }
+.query-builder .rules-group-container { background: #f4f6f9; border-color: var(--th-line); border-radius: var(--th-radius); }
+
+/* web2py adds btn-default to buttons whose first class is not a btn one, which
+   would box in text-style links, the phone menu button and close buttons. */
+.navbar.bg-dark .navbar-toggler.btn-default { background: transparent; border-color: currentColor; color: var(--th-header-ink); }
+
+.close.btn-default, .close.btn-default:hover,
+.btn-link.btn-default, .btn-link.btn-default:hover {
+    background: transparent;
+    border-color: transparent;
+}

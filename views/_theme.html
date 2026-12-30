@@ -1,0 +1,3 @@
+{{# Theme stylesheet plus any admin/appearance overrides. Screen only: print keeps its own look. }}
+<link rel="stylesheet" media="screen" href="{{=URL('static','css/theme.css', vars=dict(v=static_cachebust('css/theme.css')))}}" />
+{{=theme_css()}}

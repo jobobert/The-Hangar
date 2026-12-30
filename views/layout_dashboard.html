@@ -44,6 +44,7 @@
   <!-- Favicons -->
   {{include 'web2py_ajax.html'}}
   <!-- this includes jquery.js, calendar.js/.css and web2py.js -->
+  {{include '_theme.html'}}
   {{block head}}{{end}}
 </head>
 
@@ -61,14 +62,13 @@
   <div class="container-fluid main-container pt-0 mt-0">
     {{include}}
 
-    <div class="d-print-none mt-3">{{=response.toolbar()}}</div>
+    <div class="d-print-none mt-3">{{=response.toolbar() if response.show_toolbar else ''}}</div>
   </div>
 
   <!-- The javascript =============================== -->
   <script src="{{=URL('static','js/bootstrap.bundle.min.js')}}"></script>
   <script src="{{=URL('static','js/web2py-bootstrap4.js')}}"></script>
   <script src="{{=URL('static','js/modernizr-2.8.3.min.js')}}"></script>
-  <script src="{{=URL('static','js/jquery.canvasjs.min.js')}}"></script>
 
   <script src="{{=URL('static','js/markitup/jquery.markitup.js')}}"></script>
   <script src="{{=URL('static','js/markitup/sets/markmin/set.js')}}"></script>

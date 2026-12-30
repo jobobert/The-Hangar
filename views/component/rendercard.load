@@ -117,7 +117,7 @@
     </div>
 </div>
 
-<div id="newcomponent_popover" popover="manual" style="position:fixed;top:5vh;left:50%;transform:translateX(-50%);padding:1rem;background:white;border:1px solid #ccc;border-radius:4px;min-width:60vw;max-height:90vh;overflow-y:auto;">
+<div id="newcomponent_popover" popover="manual" class="th-modal th-modal-wide">
     <button type="button" popovertarget="newcomponent_popover" popovertargetaction="hide" style="display:block;margin-bottom:.5rem;">&#x2715; Close</button>
     <h5>New Component</h5>
     {{=newform.custom.begin}}
