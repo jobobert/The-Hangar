@@ -45,7 +45,7 @@
         {{pass}}
     </div>
     <div class="card-footer">
-        <form method="POST" action="{{=URL('radio_channel', 'import_chirp', args=[model_id])}}" enctype="multipart/form-data" class="d-inline-flex align-items-center gap-2">
+        <form method="POST" action="{{=URL('radio_channel', 'import_chirp', args=[model_id])}}" enctype="multipart/form-data" class="no_trap d-inline-flex align-items-center gap-2">
             {{=XML(session._formkey and '<input type="hidden" name="_formkey" value="%s">' % session._formkey or '')}}
             <label class="mb-0 small text-muted me-1">Import CHIRP CSV:</label>
             <input type="file" name="csvfile" accept=".csv" class="form-control form-control-sm" style="max-width:220px;">

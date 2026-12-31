@@ -694,6 +694,12 @@ db.define_table('model'
                 )
 
 
+# These flags are NOT NULL with no default, so inserting a model without naming
+# each one failed. Set here, not on the Field, so no migration is triggered.
+for _f in db.model:
+    if _f.type == 'boolean' and _f.notnull and _f.default is None:
+        _f.default = False
+
 db.model.get_wingspan = Field.Method(
     lambda row: ZeroDecimal(row.model.attr_plane_wingspan_mm)
 )

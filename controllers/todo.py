@@ -51,18 +51,10 @@ def rendercard():
 
  
 def complete():
-    # try to do this via ajax sometime...
-
-    model_id = VerifyTableID('model', request.args(0)) 
-    if not model_id:
-        return redirect(URL('todo', 'listview'))
-    todo_id = VerifyTableID('todo', request.args(1)) 
-
-    if todo_id:
-        db(db.todo.id == todo_id).update(complete=True)
-
-    redirect(URL('todo', 'index', args=model_id))
-
+    todo_id = VerifyTableID('todo', request.args(0), URL('todo', 'listview'))
+    db(db.todo.id == todo_id).update(complete=True)
+    session.flash = 'Todo Completed'
+    redirect(URL('todo', 'listview'))
 
 def listview():
     activemodels = db(db.model.modelstate > 1)._select(db.model._id)

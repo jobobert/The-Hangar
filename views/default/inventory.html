@@ -40,7 +40,7 @@
             <td>{{=comp.get_remainingcount()}}</td>
             <td class="d-print-none text-nowrap th-table-actions">
                 {{=plusButton('component', 'addcount', comp.id)}}
-                {{=minusButton('component', 'subractcount', comp.id)}}
+                {{=minusButton('component', 'subtractcount', comp.id)}}
             </td>
             <td><input type="text" class="form-control" name="actual_{{=comp.id}}"></td>
         </tr>
@@ -140,7 +140,7 @@
             <td>{{=battery.ownedcount}}</td>
             <td class="d-print-none text-nowrap th-table-actions">
                 {{=plusButton('battery', 'addcount', battery.id)}}
-                {{=minusButton('battery', 'subractcount', battery.id)}}
+                {{=minusButton('battery', 'subtractcount', battery.id)}}
             </td>
             <td><input type="text" class="form-control" name="actual_battery_{{=battery.id}}"></td>
         </tr>

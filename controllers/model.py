@@ -96,7 +96,12 @@ def wishlist():
     if convertform.process(session=None, formname='convertform').accepted:
         for y, z in request.vars.items():
             if z == 'found':
-                item = db(db.wishlist.id == y).select().first()
+                item = db.wishlist(VerifyTableID('wishlist', y, URL('model', 'wishlist')))
+
+                # Model names are unique
+                if db(db.model.name == item.item).count():
+                    response.flash = 'There is already a model called "%s"' % item.item
+                    break
 
                 # create a model
                 new_id = db.model.insert(

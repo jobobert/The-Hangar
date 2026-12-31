@@ -41,7 +41,7 @@
         {{=todo.notes or ''}}
     </div>
     <div class="th-actions">
-        {{=completeButton('todo', 'complete', [None, todo.id])}}
+        {{=completeButton('todo', 'complete', [todo.id])}}
         {{=editButton('todo', 'update', [todo.id])}}
     </div>
 </div>

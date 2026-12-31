@@ -20,25 +20,15 @@ def listview():
 
 
 def addcount():
+    row = db.battery(VerifyTableID('battery', request.args(0), URL('battery', 'listview')))
+    row.update_record(ownedcount=(row.ownedcount or 0) + 1)
+    return redirect(RefererOrDefault(URL('battery', 'listview')))
 
-    if request.args(0):
-        row = db(db.battery.id == request.args(0)).select().first()
-        if row.ownedcount == None:
-            row.update_record(ownedcount=(1))
-        else:
-            row.update_record(ownedcount=(row.ownedcount + 1))
 
-    return redirect(URL('battery', 'listview'))
-
- 
 def subtractcount():
-
-    if request.args(0):
-        row = db(db.battery.id == request.args(0)).select().first()
-        if row.ownedcount > 0:
-            row.update_record(ownedcount=(row.ownedcount - 1))
-
-    return redirect(URL('battery', 'listview'))
+    row = db.battery(VerifyTableID('battery', request.args(0), URL('battery', 'listview')))
+    row.update_record(ownedcount=max(0, (row.ownedcount or 0) - 1))
+    return redirect(RefererOrDefault(URL('battery', 'listview')))
 
 
 def update():

@@ -44,6 +44,7 @@ def listview():
     available = False
     rows = []
     col_defs = []  # list of (field_name, label)
+    pinned = set()
 
     if request.vars.get('a'):
         available = True
@@ -59,6 +60,11 @@ def listview():
             + [('ownedcount',      db.component.ownedcount.label)]
         )
 
+        # Columns not ticked in Admin > Component Types give way on narrow screens.
+        # With none ticked there is nothing to prefer, so all of them stay.
+        ct_row = db(db.componenttype.name == requestedtype).select().first()
+        pinned = set(json.loads(ct_row.pinned_cols or '[]')) if ct_row else set()
+
         comp_q = db(db.component.componenttype == requestedtype)
         if available:
             all_rows = comp_q.select()
@@ -68,7 +74,7 @@ def listview():
         rows = comp_q.select(orderby=db.component.name)
 
     return dict(types=types, requestedtype=requestedtype, active=active,
-                available=available, rows=rows, col_defs=col_defs)
+                available=available, rows=rows, col_defs=col_defs, pinned=pinned)
 
 
 def usage():
@@ -189,20 +195,16 @@ def addcount():
 
     component_id = VerifyTableID('component', request.args(0)) or redirect(URL('component', 'listview'))
     row = db.component(component_id)
-    if row.ownedcount == None:
-        row.update_record(ownedcount=(1))
-    else:
-        row.update_record(ownedcount=(row.ownedcount + 1))
+    row.update_record(ownedcount=(row.ownedcount or 0) + 1)
 
-    return redirect(URL('component', 'listview'))
+    return redirect(RefererOrDefault(URL('component', 'listview', vars=dict(c=row.componenttype))))
 
 def subtractcount():
 
     component_id = VerifyTableID('component', request.args(0)) or redirect(URL('component', 'listview'))
     row = db.component(component_id)
-    if row.ownedcount > 0:
-        row.update_record(ownedcount=(row.ownedcount - 1))
-    return redirect(URL('component', 'listview'))
+    row.update_record(ownedcount=max(0, (row.ownedcount or 0) - 1))
+    return redirect(RefererOrDefault(URL('component', 'listview', vars=dict(c=row.componenttype))))
 
 def update():
 

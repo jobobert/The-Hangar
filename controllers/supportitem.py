@@ -46,3 +46,21 @@ def remove():
     else:
         session.flash = "Invalid support item ID"
         redirect(URL('default', 'index'))
+
+def update():
+    """Edit a support item. They are added from the model page."""
+    response.title = 'Update Support Item'
+
+    item_id = VerifyTableID('supportitem', request.args(0), URL('model', 'listview'), prefer_referer=True)
+    model_id = db.supportitem(item_id).model
+
+    form = SQLFORM(db.supportitem, item_id, fields=['item', 'notes', 'img'],
+                   upload=URL('default', 'download'), showid=False)
+    disable_autocomplete(form)
+    if form.process().accepted:
+        session.flash = 'Support Item Updated'
+        redirect(URL('model', 'index', args=model_id) if model_id else URL('model', 'listview'))
+    elif form.errors:
+        response.flash = 'Error Saving Support Item'
+
+    return dict(form=form)

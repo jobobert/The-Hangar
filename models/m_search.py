@@ -783,7 +783,8 @@ def _build_rule_condition(rule):
         model_fk   = bridge[join['bridge_model_fk']]
         cond_fn    = join.get('condition_fn')
         base       = cond_fn() if cond_fn else (bridge.id > 0)
-        model_ids  = db(base).select(model_fk, distinct=True)
+        # Rows without a model must stay out: one NULL makes NOT IN match nothing.
+        model_ids  = db(base & (model_fk != None))._select(model_fk, distinct=True)
         if value in ('1', True, 1):
             return db.model.id.belongs(model_ids)
         else:
@@ -804,21 +805,21 @@ def _build_rule_condition(rule):
         tgt      = db[join['target']]
         extra_fn = join.get('extra_condition')
         q        = (target_cond & extra_fn()) if extra_fn else target_cond
-        tgt_ids  = db(q).select(tgt.id)
-        model_ids = db(bridge[join['bridge_fk']].belongs(tgt_ids)).select(
+        tgt_ids  = db(q)._select(tgt.id)
+        model_ids = db(bridge[join['bridge_fk']].belongs(tgt_ids))._select(
                         bridge[join['bridge_model_fk']], distinct=True)
         return db.model.id.belongs(model_ids)
 
     # --- Direct FK on target table back to model ---
     if join.get('direct_model_fk'):
         tgt       = db[join['target']]
-        model_ids = db(target_cond).select(tgt[join['model_fk_field']], distinct=True)
+        model_ids = db(target_cond)._select(tgt[join['model_fk_field']], distinct=True)
         return db.model.id.belongs(model_ids)
 
     # --- FK on db.model pointing to target ---
     if 'model_fk' in join:
         tgt      = db[join['target']]
-        tgt_ids  = db(target_cond).select(tgt.id)
+        tgt_ids  = db(target_cond)._select(tgt.id)
         return db.model[join['model_fk']].belongs(tgt_ids)
 
     return None
@@ -884,7 +885,9 @@ def _apply_operator(field, operator, value, fdef):
 
     # Coerce value to the right Python type
     try:
-        if ftype == 'integer':
+        if operator in ('is_null', 'is_not_null', 'is_empty', 'is_not_empty'):
+            pass    # these take no value
+        elif ftype == 'integer':
             if isinstance(value, list):
                 value = [int(v) for v in value]
             else:

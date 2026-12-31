@@ -97,7 +97,7 @@ Your submitted form contains the following errors:
             <div class="card">
                 <div class="card-header"><strong>List View Columns</strong></div>
                 <div class="card-body">
-                <p class="card-subtitle mb-2 text-muted">Checked columns stay visible on narrow screens. Unchecked columns are hidden first when space is limited. Action buttons are always visible regardless of this setting.</p>
+                <p class="card-subtitle mb-2 text-muted">Checked columns stay visible on narrow screens and the others are hidden there. The name and the action buttons always show. With nothing checked, every column stays.</p>
                 {{if pinnable_cols:}}
                 <div class="row">
                     {{for col_name, col_label, col_pinned in pinnable_cols:}}

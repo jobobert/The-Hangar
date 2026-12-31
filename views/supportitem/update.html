@@ -1,0 +1,19 @@
+{{extend 'layout.html'}}
+
+{{=form.custom.begin}}
+
+<div class="update-page">
+    <div class="row">
+        <h2>{{=controller_icon('support item', 48)}} Support Item</h2>
+    </div>
+
+    {{=makeFormField(form, 'item', FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'notes', FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'img', FormFieldType.ROWS)}}
+</div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=makeFormSubmitbutton(form)}}
+</div>
+
+{{=form.custom.end}}

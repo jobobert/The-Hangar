@@ -31,15 +31,16 @@
 </div>
 
 
+{{narrow = lambda col: '' if not pinned or col in pinned or col == 'name' else ' d-none d-md-table-cell'}}
 {{if rows:}}
 <div class="th-list th-list-table">
 <table id="component-list" class="table table-sm table-hover component-table">
 <thead><tr>
     {{for fname, flabel in col_defs:}}
-    <th>{{=flabel}}</th>
+    <th class="{{=narrow(fname)}}">{{=flabel}}</th>
     {{pass}}
-    <th>In Use</th>
-    <th>Remaining</th>
+    <th class="{{=narrow('__inuse__')}}">In Use</th>
+    <th class="{{=narrow('__remaining__')}}">Remaining</th>
     <th></th>
 </tr></thead>
 <tbody>
@@ -47,15 +48,15 @@
 <tr>
     {{for fname, flabel in col_defs:}}
     {{if fname == 'img':}}
-    <td>{{=thumbIMG(row.img, 44, 'th-thumb')}}</td>
+    <td class="{{=narrow(fname)}}">{{=thumbIMG(row.img, 44, 'th-thumb')}}</td>
     {{elif fname == 'name':}}
     <td class="col-name"><a href="{{=URL('component', 'index', args=[row.id])}}">{{=row.name}}</a></td>
     {{else:}}
-    <td>{{=row.get(fname, '') or ''}}</td>
+    <td class="{{=narrow(fname)}}">{{=row.get(fname, '') or ''}}</td>
     {{pass}}
     {{pass}}
-    <td class="text-center">{{=row.get_usedcount()}}</td>
-    <td class="text-center"><strong>{{=row.get_remainingcount()}}</strong></td>
+    <td class="text-center{{=narrow('__inuse__')}}">{{=row.get_usedcount()}}</td>
+    <td class="text-center{{=narrow('__remaining__')}}"><strong>{{=row.get_remainingcount()}}</strong></td>
     <td class="col-btns th-table-actions">
         {{=viewButton('component', 'index', [row.id])}}
         {{=editButton('component', 'update', [row.id])}}

@@ -79,8 +79,10 @@ def import_chirp():
         except (TypeError, ValueError):
             return None
 
-    if request.vars.csvfile:
-        raw    = request.vars.csvfile.file.read().decode('utf-8', errors='replace')
+    # An upload object raises if tested for truth; with no file chosen it is just ''.
+    upload = getattr(request.vars.csvfile, 'file', None)
+    if upload is not None:
+        raw    = upload.read().decode('utf-8-sig', errors='replace')
         reader = csv.DictReader(io.StringIO(raw))
         count  = 0
         for row in reader:
@@ -102,7 +104,9 @@ def import_chirp():
                 duplex        = (row.get('Duplex') or '').strip(),
                 offset_mhz    = _safe_float(row.get('Offset')),
                 tone_mode     = (row.get('Tone') or '').strip(),
-                ctcss_freq    = _safe_float(row.get('cToneFreq')),
+                # CHIRP keeps the "Tone" mode tone in rToneFreq; cToneFreq is for TSQL.
+                ctcss_freq    = _safe_float(row.get('rToneFreq' if (row.get('Tone') or '').strip() == 'Tone'
+                                                    else 'cToneFreq')),
                 dtcs_code     = (row.get('DtcsCode') or '').strip(),
                 channel_mode    = (row.get('Mode') or 'FM').strip(),
                 skip            = bool((row.get('Skip') or '').strip()),
