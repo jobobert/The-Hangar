@@ -5,7 +5,7 @@ def renderlist():
     activemodels = db(db.model.modelstate > 1)._select(db.model._id)
 
     todo_query = db((db.todo.complete == False)
-                    & (db.todo.model.belongs(activemodels))
+                    & (db.todo.model.belongs(activemodels) | (db.todo.model == None))
                     )
 
     todo_count = todo_query.count()
@@ -60,7 +60,7 @@ def listview():
     activemodels = db(db.model.modelstate > 1)._select(db.model._id)
 
     todo_query = db((db.todo.complete == False)
-                    & (db.todo.model.belongs(activemodels))
+                    & (db.todo.model.belongs(activemodels) | (db.todo.model == None))
                    )
 
     todos = todo_query.select(orderby=db.todo.model | db.todo.todo)

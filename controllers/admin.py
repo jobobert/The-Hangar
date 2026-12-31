@@ -566,11 +566,18 @@ def diagramedge_update():
         ).first()[db.diagramedge.sort_order.max()] or 0
         db.diagramedge.sort_order.default = _max + 1
 
+    if old_row and old_row.name in BUILTIN_WIRE_TYPES:
+        db.diagramedge.name.requires = IS_IN_SET([old_row.name], zero=None, error_message='This wire type is built in, so its name cannot be changed')
+        db.diagramedge.name.widget = SQLFORM.widgets.string.widget
+        db.diagramedge.name.comment = 'Built in: the name cannot be changed'
+
     form = SQLFORM(db.diagramedge, old_row, showid=False, deletable=False,
                    fields=['name', 'stroke_color', 'stroke_width', 'stroke_style', 'arrow_start', 'arrow_end', 'sort_order'])
     disable_autocomplete(form)
 
     if form.process().accepted:
+        if old_row and form.vars.name != old_row.name:
+            db(db.componenttype.diagram_edgeattrib == old_row.name).update(diagram_edgeattrib=form.vars.name)
         session.flash = "Saved"
         redirect(URL('admin', 'diagramedge_list'))
     elif form.errors:
@@ -588,6 +595,10 @@ def diagramedge_delete():
     row = db.diagramedge(de_id)
     if not row:
         session.flash = "Edge type not found"
+        redirect(URL('admin', 'diagramedge_list'))
+
+    if row.name in BUILTIN_WIRE_TYPES:
+        session.flash = "'%s' is built in and cannot be deleted" % row.name
         redirect(URL('admin', 'diagramedge_list'))
 
     in_use = db(db.componenttype.diagram_edgeattrib == row.name).count()

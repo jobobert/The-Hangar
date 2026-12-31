@@ -663,11 +663,14 @@ def theHangarStats():
         (db.todo.critical == True)
         ).select(
         db.todo.model, db.todo.todo
-    ).exclude(lambda row: row.model.modelstate != 1)
+    ).exclude(lambda row: not row.model or row.model.modelstate != 1)
 
     for todo in critical_todos:
 
         m = todo['model']
+        if not m:       # a general todo, not about one model
+            todo['m'] = todo['img'] = todo['model'] = todo['modelstate'] = ''
+            continue
         todo['m'] = m.img
 
         todo['model'] = m.name

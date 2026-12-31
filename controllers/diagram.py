@@ -352,8 +352,13 @@ def diagramedge_json():
             fields = dict(name=name, stroke_color=stroke_color, stroke_width=stroke_width,
                           stroke_style=stroke_style, arrow_start=arrow_start, arrow_end=arrow_end,
                           sort_order=sort_order)
+            old_name = db.diagramedge(de_id).name if de_id else None
+            if old_name in BUILTIN_WIRE_TYPES and name != old_name:
+                return json.dumps({'error': f'"{old_name}" is built in, so its name cannot be changed'})
             if de_id:
                 db(db.diagramedge.id == de_id).update(**fields)
+                if name != old_name:
+                    db(db.componenttype.diagram_edgeattrib == old_name).update(diagram_edgeattrib=name)
             else:
                 de_id = db.diagramedge.insert(**fields)
             return json.dumps({'ok': True, 'id': int(de_id)})
@@ -365,6 +370,8 @@ def diagramedge_json():
             row = db.diagramedge(de_id)
             if not row:
                 return json.dumps({'error': 'Not found'})
+            if row.name in BUILTIN_WIRE_TYPES:
+                return json.dumps({'error': f'"{row.name}" is built in and cannot be deleted'})
             in_use = db(db.componenttype.diagram_edgeattrib == row.name).count()
             if in_use:
                 return json.dumps({'error': f'"{row.name}" is used by {in_use} component type(s) — reassign first'})

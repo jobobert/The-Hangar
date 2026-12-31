@@ -311,13 +311,23 @@ def _component_style_to_dot_attribs(row):
         parts.append(f'penwidth = {int(row.stroke_width)}')
     return '; '.join(parts) + ';'
 
+# Wire types the diagram generator asks for by name (controllers/diagram.py), so
+# they can be restyled but not renamed or deleted.
+BUILTIN_WIRE_TYPES = ('default', '5v Servo', '5v Signal', '12v 12gauge', '12v 20gauge')
+
+class _WireTypes(dict):
+    """A wire type that no longer exists draws as a plain black wire, instead of
+    taking every diagram page down with it."""
+    def __missing__(self, name):
+        return 'color = "#000000"; dir = none;'
+
 # name -> Graphviz edge attributes, generated live from the structured columns
 # so an admin edit in Wire Types takes effect without re-saving any diagram.
-diagram_edge_attribs = {
+diagram_edge_attribs = _WireTypes({
     r.name: _style_to_dot_attribs(r)
     for r in db(db.diagramedge.id > 0).select(
         orderby=db.diagramedge.sort_order | db.diagramedge.name)
-}
+})
 
 # LEGACY MERMAID SCAFFOLDING — only feeds the read-only Mermaid card that
 # renders already-saved model.diagram_mermaid text. Remove with the rest.
@@ -812,7 +822,7 @@ def model_battery_count(model_id):
     batteries = models_and_batteries(db.model.id == model_id).select()
     count = 0
     for m_b in batteries:
-        count = count + m_b.battery.ownedcount
+        count = count + (m_b.battery.ownedcount or 0)
     return count
 db.model.get_batterycount = Field.Method( lambda row: model_battery_count(row.model.id) )
 db.model.get_batterycount.label = 'Battery Count'
@@ -1189,7 +1199,7 @@ db.component.get_usedcount = Field.Method(
 db.component.get_usedcount.label = 'Used Count'
 
 db.component.get_remainingcount = Field.Method(
-    lambda row: row.component.ownedcount - row.component.get_usedcount()
+    lambda row: (row.component.ownedcount or 0) - row.component.get_usedcount()
 )
 db.component.get_remainingcount.label = 'Remaining Count'
 
@@ -1339,20 +1349,26 @@ db.define_table('battery',
                 Field('chemistry', required=True), 
                 Field('crating', type='integer', label='C Rating', required=True, widget=lambda field, value: SQLFORM.widgets.integer.widget(field, value, _type='number', _class='generic-widget form-control')), 
                 Field('ownedcount', type='integer', label='Number Owned', comment='How many are owned?', required=True, default=1, widget=lambda field, value: SQLFORM.widgets.integer.widget(field, value, _type='number', _class='generic-widget form-control')), 
-                format=lambda row: row.chemistry + ': ' + str(row.cellcount) + 's' + str(row.mah) + ' (' + str(row.crating) + ') '
+                format=lambda row: '%s: %ss%s (%s) ' % (row.chemistry or '?', _known(row.cellcount), _known(row.mah), _known(row.crating))
                 )
+
+def _known(value):
+    return '?' if value is None else value
+
+def battery_size_name(battery):
+    """'3s2200 (30) LiPo', with ? for anything left blank."""
+    return '%ss%s (%s) %s' % (_known(battery.cellcount), _known(battery.mah), _known(battery.crating), battery.chemistry or '')
 
 ######################
 # Can you add a lable to this? If so, use it in the listview
 ######################
 db.battery.get_name = Field.Method(
-    lambda row: str(row.battery.cellcount) + 's' + str(row.battery.mah) +
-    ' (' + str(row.battery.crating) + ') ' + row.battery.chemistry
+    lambda row: battery_size_name(row.battery)
 )
 db.battery.get_name.label = 'Battery Size'
 
 db.battery.get_maxamps = Field.Method(
-    lambda row: (row.battery.crating * row.battery.mah) / 1000
+    lambda row: ((row.battery.crating or 0) * (row.battery.mah or 0)) / 1000
 )
 db.battery.get_maxamps.label = 'Max Amps'
 
@@ -1363,11 +1379,11 @@ db.battery.chemistry.requires = IS_IN_SET(
 # Initial fallback — overridden at end of db.py after db.chemistry is populated.
 chem_volt = {'LiPo': 3.7, 'LiFE': 3.3, 'NiMH': 1.2, 'NiCad': 1.2, 'Li-Ion': 3.7, 'Alkaline': 1.5, 'SLA': 2.0}
 db.battery.voltage = Field.Virtual(
-    lambda row: row.battery.cellcount * chem_volt.get(row.battery.chemistry, 0))
+    lambda row: (row.battery.cellcount or 0) * chem_volt.get(row.battery.chemistry, 0))
 db.battery.voltage.label = 'Voltage'
 
 db.battery.name = Field.Virtual(
-    lambda row: str(row.battery.cellcount) + 's' + str(row.battery.mah) + ' (' + str(row.battery.crating) + ') ' + row.battery.chemistry)
+    lambda row: battery_size_name(row.battery))
 db.battery.name.label = 'Name'
 
 ###############################################
@@ -1433,6 +1449,8 @@ db.eflite_time.amps.requires = IS_NOT_EMPTY()
 db.eflite_time.watts.requires = IS_NOT_EMPTY()
 
 def get_min(mah, amps):
+    if not mah or not amps:
+        return None
     return ((mah * .8) / (amps * 1000)) * 60
 db.eflite_time.get_minutes = Field.Method(
     lambda row: TwoDecimal(
@@ -1443,7 +1461,7 @@ db.eflite_time.get_minutes.label = 'Flight Minutes'
 def get_watts_per_pound(row):
     if (not row.eflite_time.model.attr_weight_oz):
         return "No Weight Set"
-    return TwoDecimal(row.eflite_time.watts / (row.eflite_time.model.attr_weight_oz * 16))
+    return TwoDecimal((row.eflite_time.watts or 0) / (row.eflite_time.model.attr_weight_oz / 16))
 db.eflite_time.get_wattsperpound = Field.Method(
     lambda row: get_watts_per_pound(
         row)
@@ -1451,7 +1469,9 @@ db.eflite_time.get_wattsperpound = Field.Method(
 db.eflite_time.get_wattsperpound.label = 'Watts/Pound'
 
 db.eflite_time.is_overrating = Field.Method(
-    lambda row: (row.eflite_time.amps > row.eflite_time.battery.get_maxamps())
+    # A battery without a C rating has no known limit to go over.
+    lambda row: bool(row.eflite_time.battery.get_maxamps()
+                     and (row.eflite_time.amps or 0) > row.eflite_time.battery.get_maxamps())
 )
 db.eflite_time.is_overrating.label = 'Is Overrating'
 
@@ -1932,11 +1952,11 @@ if not _migration_applied('diagramedge_seed_v1'):
             db.diagramedge.insert(name=_name, stroke_color=_color, stroke_width=_width,
                                   stroke_style=_style, arrow_start='none', arrow_end='none',
                                   dot_attribs=_attribs, sort_order=_i)
-        diagram_edge_attribs = {
+        diagram_edge_attribs = _WireTypes({
             r.name: _style_to_dot_attribs(r)
             for r in db(db.diagramedge.id > 0).select(
                 orderby=db.diagramedge.sort_order | db.diagramedge.name)
-        }
+        })
     _mark_migration('diagramedge_seed_v1')
 
 _BUILTIN_CT = {

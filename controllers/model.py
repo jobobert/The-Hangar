@@ -534,7 +534,7 @@ def retire():
                     content.append(component_id)
                     row = db(db.component.id ==
                              component_id).select().first()
-                    if row.ownedcount > 0:
+                    if (row.ownedcount or 0) > 0:
                         row.update_record(ownedcount=(row.ownedcount - 1))
                 db(db.model_component.id == model_component_id).delete()
             else:

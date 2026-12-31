@@ -396,7 +396,7 @@ def updatemodelrelation():
     rel_record = db.model_component(relationship_id)
     model_id = rel_record.model if rel_record else None
 
-    rel = db(db.model_component.model == relationship_id).select().first()
+    rel = rel_record
 
     fields = ['purpose', 'channel', 'note']
 
@@ -412,7 +412,7 @@ def updatemodelrelation():
     response.view = 'content.html'
 
     header = ''
-    if rel:
+    if rel and rel.component and rel.model:
         header = rel.component.name + ' on ' + rel.model.name
 
     return dict(content=form, header=header)

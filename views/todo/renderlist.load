@@ -6,10 +6,10 @@
     </thead>
     <tbody>
         {{for todo in todos:}}
-        {{if todo.model.modelstate > 1:}}
+        {{if not todo.model or todo.model.modelstate > 1:}}
         <tr>
             <td><span class="{{='todo_critical' if todo.critical == True else ''}}">{{=todo.todo}}</span></td>
-            <td><a href="{{=URL('model', 'index.html',args=[todo.model.id])}}">{{=todo.model.name}}</a></td>
+            <td>{{if todo.model:}}<a href="{{=URL('model', 'index.html',args=[todo.model.id])}}">{{=todo.model.name}}</a>{{pass}}</td>
         </tr>
         {{pass}}
         {{pass}}
