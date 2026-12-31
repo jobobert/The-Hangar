@@ -612,7 +612,7 @@ def final():
 
     links = [
         lambda row: A('Print Details', _href=URL('model', 'export',
-                      args=[row.id]), _class='btn btn-secondary'),
+                      args=[row.id]), _class='btn btn-outline-secondary'),
         lambda row: A('Mark Gone', _href=URL('model', 'retire',
                       args=[row.id]), _class='btn btn-primary')
     ]
@@ -640,7 +640,7 @@ def editfinal_render():
     form = SQLFORM(db.model
                    , model.id
                    , fields=["final_disposition", "final_value"]
-                   , buttons=[BUTTON('Submit', _type='submit', _id='btn_' + str(model.id), _class="btn btn-outline-primary")]
+                   , buttons=[BUTTON('Save', _type='submit', _id='btn_' + str(model.id), _class="btn btn-outline-primary")]
                    , comments=False)
     inputs = form.elements('input', _type='text')
     for s in inputs:

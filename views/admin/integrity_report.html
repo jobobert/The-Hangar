@@ -1,191 +1,86 @@
 {{extend 'layout.html'}}
+{{
+plural = lambda n, word: '%s %s%s' % (n, word, '' if n == 1 else 's')
+# (id, title, what the rows have wrong, message when there are none, rows)
+sections = [
+    ('fields', 'Missing important fields', 'missing important fields, of %s checked' % total,
+     'All %s models have their important fields filled in.' % total,
+     [(e['model'], None, None, e['missing']) for e in flagged]),
+    ('switches', 'Switch migration', 'with legacy switch records that have not been migrated',
+     'All models have been migrated to the new switch system.',
+     [(m, URL('switch', 'migrate_model_switches', args=m.id), 'Migrate', None) for m in switch_pending]),
+    ('review', 'Diagram review', 'with a wiring diagram that has not been reviewed in the new editor',
+     'All existing diagrams have been reviewed.',
+     [(m, URL('diagram', 'migrate_model_diagram', args=m.id), 'Review', None) for m in diagram_pending]),
+    ('generate', 'Diagram generation', 'with components but no wiring diagram',
+     'All models with components have a wiring diagram.',
+     [(m, URL('diagram', 'migrate_model_diagram', args=m.id), 'Generate', None) for m in diagram_generation_pending]),
+]
+}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
         <h2>{{=controller_icon('model', 48)}} Data Integrity Report</h2>
-        <a href="{{=URL('admin', 'index')}}" class="btn btn-sm btn-outline-secondary mb-2">&larr; Admin</a>
-        <p class="text-muted mt-2 mb-1">
-            Models with empty <strong>important</strong> fields. A field is considered important only when flagged in
-            <strong>both</strong> the model&rsquo;s type <em>and</em> its category (intersection).
-            Configure important fields in the
-            <a href="{{=URL('admin', 'category', args='modeltype')}}">Model Type</a> and
-            <a href="{{=URL('admin', 'category', args='modelcategory')}}">Model Category</a> admin editors.
-        </p>
+        <a href="{{=URL('admin', 'index')}}" class="btn btn-sm btn-outline-secondary mt-2">&larr; Admin</a>
     </div>
 </div>
 
-{{# ── Switch Migration ───────────────────────────────────────────────────── }}
-<h4>Switch Migration</h4>
-{{if not switch_pending:}}
-<div class="alert alert-success mb-4">All models have been migrated to the new switch system.</div>
-{{else:}}
-<div class="alert alert-warning">
-    <strong>{{=len(switch_pending)}} model{{='s' if len(switch_pending) != 1 else ''}}</strong>
-    have legacy switch records that have not been migrated to the new switch system.
+<div class="th-chips d-print-none">
+    {{for sid, title, _about, _none, rows in sections:}}
+    <a class="th-chip" href="#{{=sid}}">{{=title}} <b>{{=len(rows)}}</b></a>
+    {{pass}}
+    <a class="th-chip" href="#transmitters">Transmitter switches <b>{{=len(transmitters_no_switches)}}</b></a>
 </div>
-<div class="table-responsive mb-4">
-<table class="table table-bordered table-sm">
-    <thead class="thead-light">
-        <tr>
-            <th></th>
-            <th>Model</th>
-            <th>Type</th>
-            <th class="text-center">Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{for model in switch_pending:}}
-        <tr class="modelstate_border-left_{{=model.modelstate}}">
-            <td class="text-center" style="width:48px"><img src="{{=URL('default', 'download', args=model.img)}}" height="32"></td>
-            <td><a href="{{=URL('model', 'index', args=model.id, extension='html')}}">{{=model.name}}</a></td>
-            <td><span class="badge badge-secondary">{{=model.modeltype}}</span></td>
-            <td class="text-center">
-                <a href="{{=URL('switch', 'migrate_model_switches', args=model.id)}}" class="btn btn-sm btn-warning">Migrate Switches</a>
-            </td>
-        </tr>
+
+{{for sid, title, about, none, rows in sections:}}
+<section class="th-report" id="{{=sid}}">
+    <h3>{{=title}}</h3>
+    {{if sid == 'fields':}}
+    <p class="th-row-note">A field counts as important only when it is flagged in both the model's type and its category. Set them in
+        <a href="{{=URL('admin', 'category', args='modeltype')}}">Model Type</a> and
+        <a href="{{=URL('admin', 'category', args='modelcategory')}}">Model Category</a>.</p>
+    {{pass}}
+    {{if not rows:}}
+    <p class="th-allgood">{{=none}}</p>
+    {{else:}}
+    <p>{{=plural(len(rows), 'model')}} {{=about}}.</p>
+    <div class="th-list">
+        {{for m, url, label, missing in rows:}}
+        <div class="row th-row modelstate_border-left_{{=m.modelstate}}">
+            <div class="th-cell-thumb">{{=thumbIMG(m.img, 44, 'th-thumb')}}</div>
+            <div class="col">
+                <a class="th-row-name" href="{{=URL('model', 'index', args=m.id, extension='html')}}">{{=m.name}}</a>
+                <div class="th-row-note">{{=m.modeltype}}</div>
+            </div>
+            {{if missing:}}
+            <div class="col-6 th-missing">
+                {{for _fname, field_label in missing:}}<span>{{=field_label}}</span>{{pass}}
+            </div>
+            {{pass}}
+            {{if url:}}
+            <div class="th-actions th-actions-text"><a href="{{=url}}" class="btn btn-sm btn-outline-primary">{{=label}}</a></div>
+            {{pass}}
+        </div>
         {{pass}}
-    </tbody>
-</table>
-</div>
+    </div>
+    {{pass}}
+</section>
 {{pass}}
 
-{{# ── Diagram Migration (existing diagrams needing review) ────────────────── }}
-<h4>Diagram Migration</h4>
-{{if not diagram_pending:}}
-<div class="alert alert-success mb-4">All existing diagrams have been reviewed.</div>
-{{else:}}
-<div class="alert alert-info">
-    <strong>{{=len(diagram_pending)}} model{{='s' if len(diagram_pending) != 1 else ''}}</strong>
-    have a wiring diagram that has not been reviewed in the new editor.
-</div>
-<div class="table-responsive mb-4">
-<table class="table table-bordered table-sm">
-    <thead class="thead-light">
-        <tr>
-            <th></th>
-            <th>Model</th>
-            <th>Type</th>
-            <th class="text-center">Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{for model in diagram_pending:}}
-        <tr class="modelstate_border-left_{{=model.modelstate}}">
-            <td class="text-center" style="width:48px"><img src="{{=URL('default', 'download', args=model.img)}}" height="32"></td>
-            <td><a href="{{=URL('model', 'index', args=model.id, extension='html')}}">{{=model.name}}</a></td>
-            <td><span class="badge badge-secondary">{{=model.modeltype}}</span></td>
-            <td class="text-center">
-                <a href="{{=URL('diagram', 'migrate_model_diagram', args=model.id)}}" class="btn btn-sm btn-info">Review Diagram</a>
-            </td>
-        </tr>
-        {{pass}}
-    </tbody>
-</table>
-</div>
-{{pass}}
-
-{{# ── Diagram Generation (models with components but no diagram) ──────────── }}
-<h4>Diagram Generation</h4>
-{{if not diagram_generation_pending:}}
-<div class="alert alert-success mb-4">All models with components have a wiring diagram.</div>
-{{else:}}
-<div class="alert alert-warning">
-    <strong>{{=len(diagram_generation_pending)}} model{{='s' if len(diagram_generation_pending) != 1 else ''}}</strong>
-    have components but no wiring diagram.
-</div>
-<div class="table-responsive mb-4">
-<table class="table table-bordered table-sm">
-    <thead class="thead-light">
-        <tr>
-            <th></th>
-            <th>Model</th>
-            <th>Type</th>
-            <th class="text-center">Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{for model in diagram_generation_pending:}}
-        <tr class="modelstate_border-left_{{=model.modelstate}}">
-            <td class="text-center" style="width:48px"><img src="{{=URL('default', 'download', args=model.img)}}" height="32"></td>
-            <td><a href="{{=URL('model', 'index', args=model.id, extension='html')}}">{{=model.name}}</a></td>
-            <td><span class="badge badge-secondary">{{=model.modeltype}}</span></td>
-            <td class="text-center">
-                <a href="{{=URL('diagram', 'migrate_model_diagram', args=model.id)}}" class="btn btn-sm btn-warning">Generate Diagram</a>
-            </td>
-        </tr>
-        {{pass}}
-    </tbody>
-</table>
-</div>
-{{pass}}
-
-{{# ── Transmitters Without Switches ──────────────────────────────────────── }}
-<h4>Transmitter Switches</h4>
-{{if not transmitters_no_switches:}}
-<div class="alert alert-success mb-4">All transmitters have switches defined.</div>
-{{else:}}
-<div class="alert alert-warning">
-    <strong>{{=len(transmitters_no_switches)}} transmitter{{='s' if len(transmitters_no_switches) != 1 else ''}}</strong>
-    have no switches defined.
-</div>
-<div class="table-responsive mb-4">
-<table class="table table-bordered table-sm">
-    <thead class="thead-light">
-        <tr>
-            <th>Transmitter</th>
-            <th class="text-center">Action</th>
-        </tr>
-    </thead>
-    <tbody>
+<section class="th-report" id="transmitters">
+    <h3>Transmitter switches</h3>
+    {{if not transmitters_no_switches:}}
+    <p class="th-allgood">All transmitters have switches defined.</p>
+    {{else:}}
+    <p>{{=plural(len(transmitters_no_switches), 'transmitter')}} with no switches defined.</p>
+    <div class="th-list">
         {{for tx in transmitters_no_switches:}}
-        <tr>
-            <td>{{=tx.name}}{{=' — ' + tx.nickname if tx.nickname else ''}}</td>
-            <td class="text-center">
-                <a href="{{=URL('switch', 'transmitter_layout_canvas', args=tx.id)}}" class="btn btn-sm btn-warning">Define Switches</a>
-            </td>
-        </tr>
+        <div class="row th-row">
+            <div class="col"><span class="th-row-name">{{=tx.nickname or tx.name}}</span>
+                {{if tx.nickname:}}<div class="th-row-note">{{=tx.name}}</div>{{pass}}</div>
+            <div class="th-actions th-actions-text"><a href="{{=URL('switch', 'transmitter_layout_canvas', args=tx.id)}}" class="btn btn-sm btn-outline-primary">Define</a></div>
+        </div>
         {{pass}}
-    </tbody>
-</table>
-</div>
-{{pass}}
-
-{{# ── Missing Important Fields ────────────────────────────────────────────── }}
-<h4>Missing Important Fields</h4>
-{{if not flagged:}}
-<div class="alert alert-success">
-    All {{=total}} models have their important fields filled in. No issues found.
-</div>
-{{else:}}
-<div class="alert alert-warning">
-    {{=len(flagged)}} of {{=total}} models have missing important fields.
-</div>
-<div class="table-responsive">
-<table class="table table-bordered table-sm">
-    <thead class="thead-light">
-        <tr>
-            <th></th>
-            <th>Model</th>
-            <th>Type</th>
-            <th>Missing Fields</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{for entry in flagged:}}
-        <tr class="modelstate_border-left_{{=entry['model'].modelstate}}">
-            <td class="text-center" style="width:48px"><img src="{{=URL('default', 'download', args=entry['model'].img)}}" height="32"></td>
-            <td>
-                <a href="{{=URL('model', 'index', args=entry['model'].id, extension='html')}}">{{=entry['model'].name}}</a>
-            </td>
-            <td><span class="badge badge-secondary">{{=entry['model'].modeltype}}</span></td>
-            <td>
-                {{for fname, label in entry['missing']:}}
-                <span class="badge badge-danger mr-1 mb-1">{{=label}}</span>
-                {{pass}}
-            </td>
-        </tr>
-        {{pass}}
-    </tbody>
-</table>
-</div>
-{{pass}}
+    </div>
+    {{pass}}
+</section>

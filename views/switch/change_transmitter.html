@@ -18,7 +18,7 @@
             </select>
         </div>
         <button type="submit" class="btn btn-primary">Next</button>
-        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-secondary ml-2">Cancel</a>
+        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
     </form>
 
     {{elif phase == 2:}}
@@ -65,7 +65,7 @@
         </table>
         </div>
         <button type="submit" class="btn btn-primary">Confirm Change</button>
-        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-secondary ml-2">Cancel</a>
+        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
     </form>
     {{else:}}
     <p class="text-muted">This model has no linked switch assignments to remap.</p>
@@ -73,7 +73,7 @@
         <input type="hidden" name="new_transmitter_id" value="{{=new_transmitter_id}}">
         <input type="hidden" name="confirm" value="1">
         <button type="submit" class="btn btn-primary">Confirm Change</button>
-        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-secondary ml-2">Cancel</a>
+        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
     </form>
     {{pass}}
     {{pass}}

@@ -477,3 +477,14 @@ a.th-row-name:hover { color: var(--th-link); }
 
 /* ---------- Printable sheets, shown as paper on screen ---------- */
 .exp-sheet { background: var(--th-panel); border: 1px solid var(--th-line); border-radius: var(--th-radius); padding: 1rem 1.75rem 1.5rem; }
+
+/* ---------- Grids and the search builder ---------- */
+.web2py_grid thead th { background: #eef0f4; color: var(--th-muted); border: 0; }
+.web2py_grid tbody td { border-color: var(--th-line); vertical-align: middle; }
+.web2py_grid tr.odd { background: transparent; }
+.web2py_grid tr:hover { background: #fafbfd; }
+.query-builder .rules-group-container { background: #f6f7f9; border-color: var(--th-line); border-radius: calc(var(--th-radius) * .7); }
+.query-builder .rule-container { border-color: var(--th-line); border-radius: calc(var(--th-radius) * .5); }
+.query-builder .btn-success, .query-builder .btn-primary { background: var(--th-panel); border-color: var(--th-line); color: var(--th-ink); }
+.query-builder .btn-primary.active { background: var(--th-header); border-color: var(--th-header); color: var(--th-header-ink); }
+.query-builder .btn-danger { background: transparent; border-color: transparent; color: #b3261e; }

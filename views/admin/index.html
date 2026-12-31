@@ -1,137 +1,50 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+{{def adm_row(name, note, count, url, label, critical=False):}}
+<div class="row th-row">
+    <div class="col">
+        <span class="th-row-name">{{=name}}</span>
+        {{if critical:}}<span class="badge badge-warning ml-1">critical</span>{{pass}}
+        {{if note:}}<div class="th-row-note">{{=note}}</div>{{pass}}
+    </div>
+    <div class="col-2 text-right">{{=count}}</div>
+    <div class="th-actions th-actions-text"><a href="{{=url}}" class="btn btn-sm btn-outline-primary">{{=label}}</a></div>
+</div>
+{{return}}
+
+<div class="row th-list-head">
     <div class="col-md-12">
-        <h2>{{=controller_icon('tag', 48)}} Lookup Admin</h2>
+        <h2>{{=controller_icon('tag', 48)}} Admin</h2>
     </div>
 </div>
 
-<div class="row mt-2 mb-1">
-    <div class="col">
-        <h5 class="text-muted border-bottom pb-1">Dedicated Tables</h5>
-    </div>
-</div>
-<div class="row border-bottom mb-1 pl-4">
-    <div class="col th-listview-header">Table</div>
-    <div class="col-2 th-listview-header">Values</div>
-    <div class="col-2 th-listview-header">Actions</div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Component Types</div>
-    <div class="col-2">{{=ct_count}}</div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'componenttype_list')}}" class="btn btn-sm btn-outline-primary">Manage</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Diagram Edge Types</div>
-    <div class="col-2">{{=de_count}}</div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'diagramedge_list')}}" class="btn btn-sm btn-outline-primary">Manage</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Diagram Connectors</div>
-    <div class="col-2">{{=conn_count}}</div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'connector_list')}}" class="btn btn-sm btn-outline-primary">Manage</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Battery Chemistries</div>
-    <div class="col-2">{{=chem_count}}</div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'chemistry_list')}}" class="btn btn-sm btn-outline-primary">Manage</a>
-    </div>
+<div class="th-list mb-4">
+    <div class="th-row-group">Tools and reports</div>
+    {{adm_row('Appearance', 'Header and accent colours, corner roundness', '', URL('admin', 'appearance'), 'Change')}}
+    {{adm_row('Model Export', "Sections, order and fields printed on a model's export sheet", '', URL('admin', 'export_config'), 'Manage')}}
+    {{adm_row('Data Integrity Report', 'Models with empty important fields (configured per model type)', '', URL('admin', 'integrity_report'), 'View')}}
+    {{adm_row('Controller Matrix', XML('Effective controllers per modeltype &times; modelcategory'), '', URL('admin', 'controller_matrix'), 'View')}}
+    {{adm_row('Component Attributes Matrix', 'Which attributes are shown per component type', '', URL('admin', 'component_matrix'), 'View')}}
 </div>
 
-<div class="row mt-4 mb-1">
-    <div class="col">
-        <h5 class="text-muted border-bottom pb-1">Tools</h5>
+<div class="th-list">
+    <div class="row th-row th-row-head">
+        <div class="col">Field</div>
+        <div class="col-2 text-right">Values</div>
+        <div class="th-actions th-actions-text">Actions</div>
     </div>
+    <div class="th-row-group">Dedicated tables</div>
+    {{adm_row('Component Types', '', ct_count, URL('admin', 'componenttype_list'), 'Manage')}}
+    {{adm_row('Diagram Edge Types', '', de_count, URL('admin', 'diagramedge_list'), 'Manage')}}
+    {{adm_row('Diagram Connectors', '', conn_count, URL('admin', 'connector_list'), 'Manage')}}
+    {{adm_row('Battery Chemistries', '', chem_count, URL('admin', 'chemistry_list'), 'Manage')}}
+    {{for table_name, categories in groups:}}
+    <div class="th-row-group">{{=table_name}}</div>
+    {{for item in categories:}}
+    {{adm_row(item['label'], item['comment'], item['count'], URL('admin', 'category', args=[item['cat']]), 'Manage', item['priority'])}}
+    {{pass}}
+    {{pass}}
+    {{if not groups:}}
+    <div class="row th-row"><div class="col">No lookup categories found.</div></div>
+    {{pass}}
 </div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Controller Matrix
-        <br><small class="text-muted">Effective controllers per modeltype &times; modelcategory</small>
-    </div>
-    <div class="col-2"></div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'controller_matrix')}}" class="btn btn-sm btn-outline-primary">View</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Component Attributes Matrix
-        <br><small class="text-muted">Which attributes are shown per component type</small>
-    </div>
-    <div class="col-2"></div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'component_matrix')}}" class="btn btn-sm btn-outline-primary">View</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Data Integrity Report
-        <br><small class="text-muted">Models with empty important fields (configured per model type)</small>
-    </div>
-    <div class="col-2"></div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'integrity_report')}}" class="btn btn-sm btn-outline-primary">View</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Model Export
-        <br><small class="text-muted">Sections, order and fields printed on a model's export sheet</small>
-    </div>
-    <div class="col-2"></div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'export_config')}}" class="btn btn-sm btn-outline-primary">Manage</a>
-    </div>
-</div>
-<div class="row border-bottom my-1 align-items-center pl-4">
-    <div class="col">Appearance
-        <br><small class="text-muted">Header and accent colours, corner roundness</small>
-    </div>
-    <div class="col-2"></div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'appearance')}}" class="btn btn-sm btn-outline-primary">Change</a>
-    </div>
-</div>
-
-{{for table_name, categories in groups:}}
-
-<div class="row mt-4 mb-1">
-    <div class="col">
-        <h5 class="text-muted border-bottom pb-1">{{=table_name}}</h5>
-    </div>
-</div>
-
-<div class="row border-bottom mb-1 pl-4">
-    <div class="col th-listview-header">Field</div>
-    <div class="col-2 th-listview-header">Values</div>
-    <div class="col-2 th-listview-header">Actions</div>
-</div>
-
-{{for item in categories:}}
-<div class="row border-bottom my-1 align-items-center pl-4{{=' bg-light font-weight-bold' if item['priority'] else ''}}">
-    <div class="col">
-        {{=item['label']}}
-        {{if item['priority']:}}
-        <span class="badge badge-warning ml-1">critical</span>
-        {{pass}}
-        {{if item['comment']:}}
-        <br><small class="text-muted font-weight-normal">{{=item['comment']}}</small>
-        {{pass}}
-    </div>
-    <div class="col-2">{{=item['count']}}</div>
-    <div class="col-2">
-        <a href="{{=URL('admin', 'category', args=[item['cat']])}}" class="btn btn-sm btn-outline-primary">Manage</a>
-    </div>
-</div>
-{{pass}}
-
-{{pass}}
-
-{{if not groups:}}
-<div class="row border-bottom my-2">
-    <div class="col">No lookup categories found.</div>
-</div>
-{{pass}}

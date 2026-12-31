@@ -38,3 +38,28 @@ def listview():
 
     propellers = db(db.propeller.model.belongs(activemodels)).select(orderby=db.propeller.item | db.propeller.model)
     return dict(propellers=propellers)
+
+
+def update():
+    """Create (no id) or edit a propeller. It always belongs to a model."""
+    response.title = 'Add/Update Propeller'
+
+    propeller_id = VerifyTableID('propeller', request.args(0), URL('propeller', 'listview')) if request.args(0) else None
+
+    db.propeller.model.requires = IS_IN_DB(db(db.model.modelstate != 1), 'model.id', '%(name)s',
+                                           orderby=db.model.name, zero='Choose a model')
+    if propeller_id:
+        # Its own model may be retired; keep that choosable.
+        db.propeller.model.requires = IS_IN_DB(
+            db((db.model.modelstate != 1) | (db.model.id == db.propeller(propeller_id).model)),
+            'model.id', '%(name)s', orderby=db.model.name, zero='Choose a model')
+
+    form = SQLFORM(db.propeller, propeller_id, showid=False)
+    disable_autocomplete(form)
+    if form.process().accepted:
+        session.flash = 'Propeller Updated' if propeller_id else 'Propeller Added'
+        redirect(URL('propeller', 'listview'))
+    elif form.errors:
+        response.flash = 'Error Saving Propeller'
+
+    return dict(form=form)

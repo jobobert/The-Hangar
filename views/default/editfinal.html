@@ -1,26 +1,21 @@
 {{extend 'layout.html'}}
 
-<h1>Edit Final Dispositions</h1>
-
-<div class="container ">
-    <div class="row" style="border-bottom: 1px black solid;">
-
-        <div class="col-12 col-sm-3" style="vertical-align: middle; font-weight: bold; font-size: larger;">
-            Model
-        </div>
-        <div class="col-12 col-sm-6" style="vertical-align: middle; font-weight: bold; font-size: larger;">
-            Disposition
-        </div>
-        <div class="col-12 col-sm-2" style="vertical-align: middle; font-weight: bold; font-size: larger;">
-            Value
-        </div>
-        <div class="col-12 col-sm-1" style="vertical-align: middle; font-weight: bold; font-size: larger;">
-            &nbsp;
-        </div>
+<div class="row th-list-head">
+    <div class="col">
+        <h2>Edit Final Dispositions</h2>
     </div>
+    <div class="col-auto">
+        <a class="btn btn-outline-secondary" href="{{=URL('default', 'final')}}">Done</a>
+    </div>
+</div>
 
+<div class="th-list th-list-loaded">
+    <div class="row th-row th-row-head d-none d-sm-flex">
+        <div class="col-sm-4">Model</div>
+        <div class="col-sm-5">Disposition</div>
+        <div class="col-sm-2">Value</div>
+    </div>
     {{for model in models:}}
-    {{=LOAD('default','editfinal_render.load', args=[model.id], ajax=True, content='Loading Model..')}}
+    {{=LOAD('default','editfinal_render.load', args=[model.id], ajax=True, content=model.name)}}
     {{pass}}
-
 </div>

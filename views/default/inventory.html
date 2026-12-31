@@ -1,14 +1,21 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
+<div class="row th-list-head">
     <div class="col-md-12">
-        <h2>Inventory</h2>
+        <h2>{{=controller_icon('component', 48)}} Inventory</h2>
     </div>
 </div>
 
+<div class="th-chips d-print-none">
+    <a class="th-chip" href="#components">Components</a>
+    <a class="th-chip" href="#propellers">Propellers</a>
+    <a class="th-chip" href="#hardware">Hardware</a>
+    <a class="th-chip" href="#batteries">Batteries</a>
+</div>
+
 {{if components:}}
-<h3>Components</h3>
-<div style="overflow-x:auto">
+<h3 id="components">Components</h3>
+<div class="th-panel th-panel-table">
 <table class="table table-sm">
     <thead>
         <tr>
@@ -27,11 +34,11 @@
         <tr>
             <td><input type="checkbox" class="form-check-input" name="comp_{{=comp.id}}" value="{{=comp.id}}"></td>
             <td>{{=comp.componenttype}} {{if comp.componentsubtype:}}({{=comp.componentsubtype}}){{pass}}</td>
-            <td><img style="max-width: 75px; max-height: 75px;" src="{{=URL('default', 'download', args=comp.img)}}" alt="image"></td>
+            <td><img class="th-inv-pic" src="{{=URL('default', 'download', args=comp.img)}}" alt="image"></td>
             <td><a href="{{=URL('component', 'index', args=comp.id)}}">{{=comp.name}}</a></td>
             <td>{{if comp.storedat:}}{{=comp.storedat}}{{else:}}Unknown{{pass}}</td>
             <td>{{=comp.get_remainingcount()}}</td>
-            <td class="d-print-none">
+            <td class="d-print-none text-nowrap th-table-actions">
                 {{=plusButton('component', 'addcount', comp.id)}}
                 {{=minusButton('component', 'subractcount', comp.id)}}
             </td>
@@ -42,13 +49,13 @@
 </table>
 </div>
 {{else:}}
-No components found.
+<p id="components">No components found.</p>
 {{pass}}
 
 {{if propellers:}}
 
-<h3>Propellers</h3>
-<div style="overflow-x:auto">
+<h3 id="propellers">Propellers</h3>
+<div class="th-panel th-panel-table">
 <table class="table table-sm">
     <thead>
         <tr>
@@ -70,13 +77,13 @@ No components found.
 </div>
 
 {{else:}}
-No propellers found.
+<p id="propellers">No propellers found.</p>
 {{pass}}
 
 {{if hardware:}}
 
-<h3>Hardware</h3>
-<div style="overflow-x:auto">
+<h3 id="hardware">Hardware</h3>
+<div class="th-panel th-panel-table">
 <table class="table table-sm">
     <thead>
         <tr>
@@ -102,13 +109,13 @@ No propellers found.
 </div>
 
 {{else:}}
-No hardware found.
+<p id="hardware">No hardware found.</p>
 {{pass}}
 
 {{if batteries:}}
 
-<h3>Batteries</h3>
-<div style="overflow-x:auto">
+<h3 id="batteries">Batteries</h3>
+<div class="th-panel th-panel-table">
 <table class="table table-sm">
     <thead>
         <tr>
@@ -131,7 +138,7 @@ No hardware found.
             <td>{{=battery.mah}}</td>
             <td>{{=battery.crating}}</td>
             <td>{{=battery.ownedcount}}</td>
-            <td class="d-print-none">
+            <td class="d-print-none text-nowrap th-table-actions">
                 {{=plusButton('battery', 'addcount', battery.id)}}
                 {{=minusButton('battery', 'subractcount', battery.id)}}
             </td>
@@ -143,5 +150,5 @@ No hardware found.
 </div>
 
 {{else:}}
-No batteries found.
+<p id="batteries">No batteries found.</p>
 {{pass}}

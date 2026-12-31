@@ -1,11 +1,10 @@
 {{extend 'layout.html'}}
 
-<div class="row mb-3">
-    <div class="col-md-12">
+<div class="update-page">
+<div class="row">
         <h2>{{=controller_icon('tag', 48)}} Replace &amp; Delete</h2>
-        <a href="{{=URL('admin', 'category', args=[row.category])}}" class="btn btn-sm btn-outline-secondary mb-2">&larr; Back</a>
-    </div>
 </div>
+<a href="{{=URL('admin', 'category', args=[row.category])}}" class="btn btn-sm btn-outline-secondary mb-2">&larr; Back</a>
 
 <div class="alert alert-warning">
     Value <strong>{{=row.name}}</strong> is used in <strong>{{=count}}</strong> record{{if count != 1:}}s{{pass}}.
@@ -26,7 +25,7 @@
 <div class="form-group row">
     <div class="col-sm-10 offset-sm-2">
         {{=replace_form.custom.submit}}
-        <a href="{{=URL('admin', 'category', args=[row.category])}}" class="btn btn-secondary ml-2">Cancel</a>
+        <a href="{{=URL('admin', 'category', args=[row.category])}}" class="btn btn-outline-secondary ml-2">Cancel</a>
     </div>
 </div>
 {{=replace_form.custom.end}}
@@ -50,4 +49,5 @@
             {{=add_form.custom.end}}
         </div>
     </div>
+</div>
 </div>

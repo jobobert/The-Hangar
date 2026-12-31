@@ -1,33 +1,24 @@
 {{extend 'layout.html'}}
 
-<div class="row">
-    <div class="col">{{=message}}</div>
+<div class="row th-list-head">
+    <div class="col-md-12">
+        <h2>{{=controller_icon('attachment', 48)}} Orphaned Files</h2>
+        <p class="th-row-note mt-1 mb-0">Uploaded files that no record uses any more. Deleting one removes it for good.</p>
+    </div>
 </div>
 
-{{if unreferenced_files:}}
+{{=message}}
 {{=deleteform.custom.begin}}
-{{for file_id, file in unreferenced_files.items():}}
-<div class="row border-bottom">
-    <div class="col">
-
-        {{=filename_filetype_icon(file, 24)}}
-        {{=A(file, _href=URL('default', 'download', args=file))}}
-    </div>
-    {{if isimage(file):}}
-    <div class="col-6 col-sm-2">
-        <img class="" style="max-width: 50px;" src="{{=URL('default', 'download', args=file)}}" alt="{{=file}}">
+<div class="th-list">
+    {{for file_id, file in unreferenced_files.items():}}
+    <div class="row th-row">
+        <div class="th-cell-thumb">{{if isimage(file):}}{{=thumbIMG(file, 44, 'th-thumb')}}{{else:}}{{=filename_filetype_icon(file, 32)}}{{pass}}</div>
+        <div class="col th-filename"><a href="{{=URL('default', 'download', args=file)}}">{{=file}}</a></div>
+        <div class="th-actions"><button class="btn btn-danger" type="submit" value="Remove" name="{{=file_id}}" aria-label="Delete {{=file}}">{{=action_icon('delete', 24)}}</button></div>
     </div>
     {{pass}}
-    <div class="col-sm-2">
-        <button class="btn btn-danger" type="submit" value="Remove" name="{{=file_id}}">{{=action_icon('delete', 16)}}</button>
-    </div>
+    {{if not unreferenced_files:}}
+    <div class="row th-row"><div class="col">Awesome! You have no orphaned files!</div></div>
+    {{pass}}
 </div>
-{{pass}}
 {{=deleteform.custom.end}}
-{{else:}}
-<div class="row">
-    <div class="col">
-        Awesome! You have no orphaned files!
-    </div>
-</div>
-{{pass}}

@@ -1,64 +1,39 @@
 {{extend 'layout.html'}}
 
-<div class="container">
+{{=form.custom.begin}}
 
+<div class="update-page">
     <div class="row">
-        <div class="col alert alert-danger" role="alert">
-            <h2>You are about to retire the<br />{{=B(model.name)}}</h2>
+        <h2>Retire {{=model.name}}</h2>
+    </div>
+
+    <div class="alert alert-danger">You are about to retire <b>{{=model.name}}</b>.</div>
+
+    <h5><label for="retire_reason">What are the details of the retirement?</label></h5>
+    {{=TEXTAREA(_name="reason", _id="retire_reason", _rows=6, _class="form-control")}}
+
+    {{if components:}}
+    <h5 class="mt-4">Please decide what to do with its components</h5>
+    {{for component in components:}}
+    {{choice = str(component.id) + '_disposition'}}
+    <div class="row th-row th-row-wrap th-row-plain">
+        <div class="col-12 col-sm">
+            <span class="th-row-name">{{=component.component.name}}</span>
+            {{if component.purpose:}}<span class="th-row-note">{{=component.purpose}}</span>{{pass}}
+        </div>
+        <div class="col-12 col-sm-auto th-choice">
+            <label><input type="radio" id="{{=component.id}}_keep" name="{{=choice}}" value="keep"> Keep</label>
+            <label><input type="radio" id="{{=component.id}}_dispose" name="{{=choice}}" value="dispose"> Dispose</label>
         </div>
     </div>
-
-    <div class="row">
-        {{=form.custom.begin}}
-        <div class="row">
-            <div class="col">
-                <h3>What are the details of the retirement?</h3>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col">
-            {{=TEXTAREA(_name="reason")}}
-        </div>
-    </div>
-    <div class="row">
-        <div class="col">
-            {{if components:}}
-
-            <h3>Please decide what to do with its components</h3>
-
-
-            <table class="table table-striped">
-                <thead class="thead">
-                    <tr>
-                        <!--<th scope="col">ID</th>-->
-                        <th scope="col">Component</th>
-                        <th scope="col">Purpose</th>
-                        <th scope="col">Disposition</th>
-                    </tr>
-                </thead>
-                <tbody class="tbody">
-                    {{for component in components:}}
-                    <tr>
-                        <td>
-                            {{=component.component.name}}</td>
-                        <td>{{=component.purpose}}</td>
-                        <td>
-                            {{=INPUT(_type="radio", _id=str(component.id) + "_keep", _name=str(component.id) + "_disposition", _value="keep", value=False)}} Keep
-                            {{=INPUT(_type="radio", _id=str(component.id) + "_dispose", _name=str(component.id) + "_disposition", _value="dispose", value=False)}} Dispose
-                        </td>
-                    </tr>
-                    {{pass}}
-                </tbody>
-            </table>
-            {{else:}}
-            <h3>This model has no components</h3>
-            {{pass}}
-        </div>
-    </div>
-    <div class="row bg-light fixed-bottom pl-5 p-2">
-        {{=form.custom.submit}}
-    </div>
-    {{=form.custom.end}}
-
+    {{pass}}
+    {{else:}}
+    <p class="mt-4">This model has no components.</p>
+    {{pass}}
 </div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=form.custom.submit}}
+</div>
+
+{{=form.custom.end}}

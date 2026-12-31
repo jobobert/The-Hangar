@@ -1,10 +1,10 @@
 {{extend 'layout.html'}}
 
-<div class="mb-2">
-    <h1 style="display: inline-block">Final Dispositions</h1>
-    <div style="display: inline-block"><a class="" href="{{=URL('default', 'editfinal')}}">Edit</a></div>
+<div class="row th-list-head">
+    <div class="col"><h2>Final Dispositions</h2></div>
+    <div class="col-auto"><a class="btn btn-outline-secondary" href="{{=URL('default', 'editfinal')}}">Edit</a></div>
 </div>
-<div class="mb-2">
+<div class="th-panel th-letter">
     <p>This page outlines how I propose you liquidate my models. It does not factor in anything my family
         wants to keep. It also doesn't contemplate any other factors such as how you are valuing your time
         versus the money you want to get out of the collection. You will not get top dollar (rarely did I
@@ -28,7 +28,7 @@
     </p>
 </div>
 
-<div class="mb-2">
+<div class="th-panel th-grid">
 
     {{=models}}
 

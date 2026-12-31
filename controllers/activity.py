@@ -28,9 +28,7 @@ def rendercard():
 
 
 def calendar():
-    model_id = VerifyTableID('model', request.args(0))
-
-    return dict(model_id=model_id)
+    return dict()
 
 def listrecentflights():
     session.forget(response)

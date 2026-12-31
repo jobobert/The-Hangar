@@ -14,7 +14,7 @@
     <div class="col">
         {{=db.propeller.model.label}}
     </div>
-    <div class="th-actions">
+    <div class="th-actions th-actions-3">
         Actions
     </div>
 </div>
@@ -28,8 +28,9 @@
     <div class="col">
         {{=propeller.model.name if propeller.model else ''}}
     </div>
-    <div class="th-actions">
+    <div class="th-actions th-actions-3">
         {{=viewButton('model', 'index', [propeller.model])}}
+        {{=editButton('propeller', 'update', [propeller.id])}}
         {{=deleteItemButton('propeller', propeller.id)}}
     </div>
 </div>

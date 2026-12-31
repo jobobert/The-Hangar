@@ -1,42 +1,31 @@
 {{extend 'layout.html'}}
 
-<div class="container">
-    <h2><a href="{{=URL('model','index',args=model_id,extension='html')}}">{{=model_name}} Activities</a></h2>
-
-    <div style="overflow-x:auto">
-    <table class="table">
-        <thead>
-            <tr>
-                <th scope="col">{{=getattr(db.activity, 'activitydate').label}}</th>
-                <th scope="col">{{=getattr(db.activity, 'activitytype').label}}</th>
-                <th scope="col">{{=getattr(db.activity, 'duration').label}}</th>
-                <th scope="col">{{=getattr(db.activity, 'activitylocation').label}}</th>
-                <th scope="col">{{=getattr(db.activity, 'notes').label}}</th>
-                <th scope="col">Image</th>
-                <th scope="col">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{for activity in activities:}}
-            <tr>
-                <td style="border-left: solid 10px {{=activitytype_colors.get(activity.activitytype, '#cccccc')}}">{{=activity.activitydate}}</td>
-                <td>{{=activity_label(activity)}}</td>
-                <td>{{=activity.duration}}</td>
-                <td>{{=activity.activitylocation}}</td>
-                <td>{{=MARKMIN(activity.notes)}}</td>
-                <td>
-                    {{if activity.img:}}
-                    <img style="max-width: 200px;" class="card-img-top" src="{{=URL('default', 'download', args=activity.img)}}" alt="Activity Image" onerror="this.src='{{=URL('static', 'icons/nopicture.png')}}'">
-                    {{else:}}
-                    &nbsp;
-                    {{pass}}
-                </td>
-                <td>
-                    <a class="btn btn-primary" href="{{=URL('activity','update',args=activity.id,extension='html')}}">Edit</a>
-                </td>
-            </tr>
-            {{pass}}
-        </tbody>
-    </table>
+<div class="row th-list-head">
+    <div class="col-12 col-sm">
+        <h2>{{=controller_icon('activity', 48)}} {{=model_name}}: Events</h2>
     </div>
+    <div class="col-auto">
+        <a class="btn btn-outline-secondary" href="{{=URL('model', 'index', args=model_id, extension='html')}}">Model page</a>
+        <a class="btn btn-primary" href="{{=URL('activity', 'addactivity', args=model_id, extension='html')}}">Add event</a>
+    </div>
+</div>
+
+<div class="th-list">
+    {{for activity in activities:}}
+    <div class="row th-row" style="border-left: 8px solid {{=activitytype_colors.get(activity.activitytype, '#cccccc')}}">
+        <div class="col-auto th-date">{{=activity.activitydate or ''}}</div>
+        <div class="col">
+            <span class="th-row-name">{{=activity_label(activity)}}</span>
+            <span class="th-row-note">{{=', '.join(x for x in ('%g min' % activity.duration if activity.duration else '', activity.activitylocation or '') if x)}}</span>
+            {{if activity.notes:}}<div class="th-row-text">{{=MARKMIN(activity.notes)}}</div>{{pass}}
+        </div>
+        {{if activity.img:}}
+        <div class="col-3 col-md-2"><a href="{{=URL('default', 'download', args=activity.img)}}"><img class="th-row-pic" src="{{=URL('default', 'download', args=activity.img)}}" alt="Picture of this event"></a></div>
+        {{pass}}
+        <div class="th-actions">{{=editButton('activity', 'update', [activity.id])}}</div>
+    </div>
+    {{pass}}
+    {{if not activities:}}
+    <div class="row th-row"><div class="col">No events yet.</div></div>
+    {{pass}}
 </div>

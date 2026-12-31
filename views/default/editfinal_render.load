@@ -10,24 +10,11 @@ Your submitted form contains the following errors:
 
 {{=form.custom.begin}}
 
-<div class="row pb-1 pt-1" style="border-bottom: 1px #efefef solid;">
-
-    <div class="col-12 col-sm-1">
-        <img class="" style="max-width: 50px;" src="{{=URL('default', 'download', args=model.img)}}" alt="Card image cap">
-    </div>
-    <div class="col-12 col-sm-2">
-        {{=B(model.name)}}
-    </div>
-    <div class="col-12 col-sm-6">
-        <div class=" model_form_field">{{=form.custom.widget.final_disposition}}</div>
-    </div>
-    <div class="col-12 col-sm-2">
-        <div class=" model_form_field">{{=form.custom.widget.final_value}}</div>
-    </div>
-    <div class="col-12 col-sm-1">
-        {{=form.custom.submit}}
-    </div>
+<div class="row th-row th-row-wrap">
+    <div class="col-12 col-sm-4 d-flex align-items-center">{{=thumbIMG(model.img, 44, 'th-thumb mr-3')}} <span class="th-row-name">{{=model.name}}</span></div>
+    <div class="col-12 col-sm-5">{{=form.custom.widget.final_disposition}}</div>
+    <div class="col-7 col-sm-2">{{=form.custom.widget.final_value}}</div>
+    <div class="col-5 col-sm-1 px-0">{{=form.custom.submit}}</div>
 </div>
-
 
 {{=form.custom.end}}

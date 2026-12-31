@@ -12,6 +12,8 @@ is_mobile = request.user_agent().is_mobile
 sections = []
 }}
 
+<p class="model-print-note">{{=model.name}}: this page is not made for paper. Use the Print button at the top of it, or open {{=URL('model', 'export', args=[model.id], scheme=True, host=True)}}</p>
+
 <div class="model-hero">
     <div class="model-hero-in">
         <div class="model-hero-text">
@@ -27,7 +29,7 @@ sections = []
                 {{if dynamic:}}<a class="btn btn-outline-secondary" href="{{=URL('model', 'addflighttime', args=[model.id])}}">Add Flight Time</a>{{pass}}
                 <a class="btn btn-outline-secondary" href="{{=URL('activity','modelactivities', args=model.id)}}">Show Events</a>
                 <a class="btn btn-outline-secondary" href="{{=URL('model', 'printcard', args=[model.id])}}">Card</a>
-                <a class="btn btn-outline-secondary" href="{{=URL('model', 'export', args=[model.id])}}">Export</a>
+                <a class="btn btn-outline-secondary" href="{{=URL('model', 'export', args=[model.id])}}">Print</a>
                 <a class="btn btn-outline-secondary" href="{{=URL('model', 'retire', args=[model.id])}}">Retire</a>
             </div>
 

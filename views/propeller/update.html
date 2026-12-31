@@ -1,0 +1,20 @@
+{{extend 'layout.html'}}
+
+{{=form.custom.begin}}
+
+<div class="update-page">
+    <div class="row">
+        <h2>{{=controller_icon('propeller', 48)}} Propeller</h2>
+    </div>
+
+    <div class="row">
+        {{=makeFormField(form, 'item', FormFieldType.COLUMNS, columns=6)}}
+        {{=makeFormField(form, 'model', FormFieldType.COLUMNS, columns=6)}}
+    </div>
+</div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=makeFormSubmitbutton(form)}}
+</div>
+
+{{=form.custom.end}}
