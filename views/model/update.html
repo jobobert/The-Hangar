@@ -58,7 +58,16 @@ Your submitted form contains the following errors:
                 </div>
                 <div class="row mt-2">
                     {{=makeFormField(form, "configbackup", FormFieldType.COLUMNS, columns=4)}}
+                    {{if fixed_transmitter:}}
+                    <div class="col-sm-4">
+                        <span class="form-text">{{=db.model.transmitter.label}}</span>
+                        <div class="form-control-plaintext"><strong>{{=fixed_transmitter.nickname or fixed_transmitter.name}}</strong>
+                            <a class="ml-2" href="{{=URL('switch', 'change_transmitter', args=form.record.id)}}">Change</a></div>
+                        <small class="form-text text-muted">Changing it also moves this model's switches, so it has its own page. Save your edits here first.</small>
+                    </div>
+                    {{else:}}
                     {{=makeFormField(form, "transmitter", FormFieldType.COLUMNS, columns=4)}}
+                    {{pass}}
                     {{=makeFormField(form, "protocol", FormFieldType.COLUMNS, columns=4)}}
                 </div>
 

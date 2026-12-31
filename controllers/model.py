@@ -317,7 +317,18 @@ def update():
     # Fields views/model/update.html does not show must stay out of the form:
     # SQLFORM saves a missing input as blank, so each edit would unselect the
     # model and erase its legacy Mermaid diagram.
-    not_shown = ('id', 'selected', 'diagram_mermaid', 'attr_car_scale')
+    not_shown = ['id', 'selected', 'diagram_mermaid', 'attr_car_scale']
+
+    # With switches assigned, the transmitter is changed on its own page, which
+    # carries them over. Changed here they would vanish from the model.
+    fixed_transmitter = None
+    if request.args(0):
+        existing = db.model(VerifyTableID('model', request.args(0), URL('model', 'listview')))
+        if existing.transmitter and db((db.model_switch.model == existing.id) &
+                                       (db.model_switch.transmitter_switch != None)).count():
+            fixed_transmitter = db.transmitter(existing.transmitter)
+            not_shown.append('transmitter')
+
     form = SQLFORM(db.model, request.args(0),
                    fields=[f for f in db.model.fields if f not in not_shown],
                    showid=False, upload=URL('default', 'download'), _id='modelform')
@@ -335,7 +346,7 @@ def update():
         pass
         #response.flash = "something happened"
 
-    return dict(form=form, modeltype_hide_attribs=json.dumps(modeltype_hide_attribs), modelcategory_hide_attribs=json.dumps(modelcategory_hide_attribs))
+    return dict(form=form, fixed_transmitter=fixed_transmitter, modeltype_hide_attribs=json.dumps(modeltype_hide_attribs), modelcategory_hide_attribs=json.dumps(modelcategory_hide_attribs))
 
 def deleteconfig():
     # Delete the radio config

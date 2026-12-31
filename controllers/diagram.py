@@ -223,6 +223,11 @@ def _record_node(node_id, title, comp, attribs, click, shape=None):
     parts.append(f'"; shape = "{_record_shape(shape)}"; {attribs};{click}];')
     return ''.join(parts)
 
+def _customdot_node(row, node_id, compname):
+    """A node drawn from the component's own customdot, placeholders filled in."""
+    code = row.component.customdot.replace('{id}', node_id).replace('{name}', compname).replace('{purpose}', row.purpose or '')
+    return f'"{node_id}" {code}'
+
 def record_port_options(comp, label):
     """The ports _record_node() will emit, as (port, label) pairs, for the
     editor's connection dropdowns. Shares its channel/flag reading with the
@@ -497,6 +502,12 @@ def creatediagramfromcomponents(model_id):
 
         if comptype not in components:
             _diag = componenttype_diagram.get(comptype)
+            if row.component.customdot:
+                # The component's own code wins, as it does for the built-in types.
+                nodes.append(_customdot_node(row, node_id, compname))
+                if from_ref:
+                    edges.append(f'{from_ref} -> "{node_id}" [{edge_attribs[_diag["edge"] if _diag else "default"]}];')
+                continue
             # A record-flagged type needs no explicit shape — the flag implies
             # one — but a non-record type with no shape has nothing to draw.
             if not _diag or not (_diag.get('shape') or is_record):
@@ -516,8 +527,7 @@ def creatediagramfromcomponents(model_id):
             continue
 
         if row.component.customdot:
-            customReplacement = row.component.customdot.replace('{id}', node_id).replace('{name}', compname).replace('{purpose}', row.purpose if row.purpose else '')
-            nodes.append(f'"{node_id}" {customReplacement}')
+            nodes.append(_customdot_node(row, node_id, compname))
             if from_ref:
                 edges.append(f'{from_ref} -> "{node_id}" [{edge_attribs[components[comptype]["edgeattrib"]]}];')
         else:
