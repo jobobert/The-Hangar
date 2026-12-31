@@ -440,6 +440,13 @@ def setui():
     return redirect(URL('default', 'index'))
 
 
+def dashboard_find():
+    """Search results for the dashboard's Add a model box."""
+    session.forget(response)
+    text = (request.vars.q or '').strip()
+    return response.render('dash/found.load', dash_find(text)) if text else ''
+
+
 def dashboard_version():
     """Fingerprint per dashboard section, for the auto-refresh poll. args(0) is
     the open model; gone means it no longer exists."""
@@ -451,6 +458,51 @@ def dashboard_version():
         if not model:
             return dict(gone=True)
     return dict(sections=dash_fingerprints(dash_render(model)))
+
+def display():
+    """The view-only screen. What it shows is chosen on the dashboard."""
+    response.title = 'The Hangar: Display'
+    return dict(build=_display_build())
+
+
+def _display_build():
+    return sum(static_cachebust(f) for f in ('js/display.js', 'css/display.css', 'css/theme.css'))
+
+
+def display_state():
+    """Polled by the display. rev and fp are what it has now; html comes back
+    only when that is out of date. full asks to check the content too, beat
+    marks the display as connected."""
+    session.forget(response)
+    response.generic_patterns = ['json']
+    row = display_row()
+    if request.vars.beat:
+        row.update_record(seen_at=request.now)
+    state = dict(build=_display_build(), rev=row.rev, page=row.page_no, zoom=DISPLAY_ZOOM_STEP ** row.zoom,
+                 pan_x=row.pan_x, pan_y=row.pan_y)
+    if request.vars.full or request.vars.rev != str(row.rev):
+        model, panel = display_shown(row)
+        html = display_content(model, panel)
+        fp = dash_fingerprints(dict(c=html))['c']
+        state.update(panel=panel, fp=fp)
+        if fp != request.vars.fp or request.vars.rev != str(row.rev):
+            state['html'] = html
+    return state
+
+
+def display_report():
+    """What the display measured. Ignored if it has been told to show
+    something else since."""
+    session.forget(response)
+    row = display_row()
+    try:
+        rev, pages = int(request.post_vars.rev), int(request.post_vars.pages)
+        fit_x, fit_y = float(request.post_vars.fit_x), float(request.post_vars.fit_y)
+    except (TypeError, ValueError):
+        raise HTTP(400)
+    if rev == row.rev and 1 <= pages <= 999 and 0 < fit_x < 1000 and 0 < fit_y < 1000:
+        row.update_record(page_count=pages, page_no=min(row.page_no, pages - 1), fit_x=fit_x, fit_y=fit_y)
+    return 'ok'
 
 # ---- action to server uploaded static content (required) ---
 

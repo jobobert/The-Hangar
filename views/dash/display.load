@@ -1,0 +1,45 @@
+{{
+mine = model is None or (shown is not None and shown.id == model.id)
+title = '%s, %s' % (shown.name, dict(DISPLAY_PANELS)[panel].lower()) if shown else 'All models'
+}}
+{{if not connected:}}
+{{if model is None:}}
+<p class="dash-off">No display is connected. Open <a href="{{=URL('default', 'display', extension='html')}}">{{=URL('default', 'display', extension='html', scheme=True, host=True)}}</a> on the screen you want to use.</p>
+{{pass}}
+{{else:}}
+<form class="dash-control" method="post" aria-label="Display controller">
+    <span>On display: <b>{{=title}}</b></span>
+    {{if model and not mine:}}
+    {{if model.selected and model.modelstate != 1:}}<button class="btn btn-primary" type="submit" name="show" value="1">Show on display</button>{{pass}}
+    {{pass}}
+    <div class="dash-control-group">
+        {{if mine and (shown or model):}}
+        {{for key, label in DISPLAY_PANELS:}}
+        {{if key != 'wiring' or shown.diagram:}}
+        <button class="btn {{='btn-primary' if key == panel else ''}}" type="submit" name="panel" value="{{=key}}"{{if key == panel:}} aria-pressed="true"{{pass}}>{{=label}}</button>
+        {{pass}}
+        {{pass}}
+        {{pass}}
+        <button class="btn {{='btn-primary' if panel == 'all' else ''}}" type="submit" name="panel" value="all"{{if panel == 'all':}} aria-pressed="true"{{pass}}>All models</button>
+    </div>
+    {{if (mine or panel == 'all') and row.page_count > 1:}}
+    <div class="dash-control-group">
+        <button class="btn" type="submit" name="page" value="-1"{{if row.page_no == 0:}} disabled{{pass}}>Back</button>
+        <span class="dash-control-pages">{{=row.page_no + 1}} of {{=row.page_count}}</span>
+        <button class="btn" type="submit" name="page" value="1"{{if row.page_no + 1 >= row.page_count:}} disabled{{pass}}>Next</button>
+    </div>
+    {{pass}}
+    {{if mine and panel == 'wiring':}}
+    <div class="dash-control-group" role="group" aria-label="Diagram size">
+        <button class="btn" type="submit" name="zoom" value="-1" aria-label="Smaller"{{if row.zoom == 0:}} disabled{{pass}}>−</button>
+        <button class="btn" type="submit" name="zoom" value="0"{{if row.zoom == 0:}} disabled{{pass}}>Fit</button>
+        <button class="btn" type="submit" name="zoom" value="1" aria-label="Larger"{{if row.zoom >= DISPLAY_ZOOM_MAX:}} disabled{{pass}}>+</button>
+    </div>
+    <div class="dash-control-group" role="group" aria-label="Diagram position">
+        {{for way, arrow, axis in (('left', '←', 'x'), ('up', '↑', 'y'), ('down', '↓', 'y'), ('right', '→', 'x')):}}
+        <button class="btn" type="submit" name="move" value="{{=way}}" aria-label="Move {{=way}}"{{if not can_pan[axis]:}} disabled{{pass}}>{{=arrow}}</button>
+        {{pass}}
+    </div>
+    {{pass}}
+</form>
+{{pass}}

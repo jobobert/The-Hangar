@@ -1,0 +1,65 @@
+/* The display (default/display). Read from across a room and never scrolled:
+   everything scales with the screen, and js/display.js splits what is too long
+   into pages. */
+html { font-size: calc(.9vw + .9vh); }
+body.scr { margin: 0; padding: 0; height: 100vh; height: 100dvh; overflow: hidden; cursor: none; line-height: 1.35; }
+#screen { display: flex; flex-direction: column; gap: 1rem; height: 100%; padding: 1.2rem; }
+
+.scr-head { flex: none; display: flex; align-items: center; gap: 1.2rem; }
+.scr-head h1 { margin: 0; font-size: 3.4rem; font-weight: 700; line-height: 1.05; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-title { flex: none; font-size: 1.7rem; color: var(--th-muted); }
+.scr-state { flex: none; padding: .25rem .9rem; border-radius: calc(var(--th-radius) * .6); font-weight: 600; }
+.scr-head .scr-state { margin-left: auto; font-size: 1.6rem; }
+.scr-none { color: var(--th-muted); }
+.scr-middle { margin: auto; font-size: 2rem; }
+
+.scr-pic { min-height: 0; overflow: hidden; background: #fff; }
+.scr-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.scr-pic .scr-blank { width: 6rem; margin: 0 auto; opacity: .35; }
+
+.scr-summary { flex: 1; min-height: 0; display: grid; gap: 1rem; grid-template-columns: 2fr 3fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "pic todos" "notes todos"; }
+.scr-nopic { grid-template-areas: "notes todos" "notes todos"; }
+.scr-summary > * { border: 1px solid var(--th-line); border-radius: var(--th-radius); }
+.scr-summary .scr-pic { grid-area: pic; }
+.scr-box { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 1rem 1.2rem; background: var(--th-panel); }
+.scr-box h2 { flex: none; margin: 0 0 .5rem; font-size: 1.9rem; }
+.scr-box-todos { grid-area: todos; }
+.scr-box-notes { grid-area: notes; }
+.scr-clip { flex: 1; min-height: 0; overflow: hidden; }
+.scr-more { flex: none; margin: .4rem 0 0; font-size: 1.3rem; color: var(--th-muted); }
+
+.scr-todos { list-style: none; margin: 0; padding: 0; font-size: 1.6rem; }
+.scr-todos li { padding: .45rem 0; border-bottom: 1px solid var(--th-line); overflow-wrap: anywhere; break-inside: avoid; }
+.scr-todos li:last-child { border-bottom: 0; }
+.scr-small { font-size: 1.2rem; color: var(--th-muted); }
+.scr-small p, .scr-notes p:last-child { margin-bottom: 0; }
+.scr-notes { font-size: 1.35rem; overflow-wrap: anywhere; }
+.scr-notes img { max-width: 100%; max-height: 60vh; }
+
+/* Pages: columns as wide as the window, so page n is n widths to the right. */
+.scr-window { flex: 1; min-height: 0; overflow: hidden; padding: 1rem 1.4rem 2.6rem; background: var(--th-panel); border: 1px solid var(--th-line); border-radius: var(--th-radius); }
+.scr-flow { height: 100%; column-fill: auto; column-gap: 3rem; }
+.scr-flow .scr-todos { font-size: 2rem; }
+.scr-flow .scr-small { font-size: 1.4rem; }
+.scr-flow .scr-notes { font-size: 1.8rem; }
+
+.scr-wire { flex: 1; min-height: 0; background: #fff; border: 1px solid var(--th-line); border-radius: var(--th-radius); overflow: hidden; }
+.scr-wire svg { display: block; width: 100%; height: 100%; }
+
+.scr-tiles { flex: 1; min-height: 0; display: grid; gap: 1rem; }
+.scr-tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--th-panel); border: 1px solid var(--th-line); border-radius: var(--th-radius); }
+.scr-tile[hidden] { display: none; }
+.scr-tile .scr-pic { flex: 1; }
+.scr-tile-body { flex: none; padding: .7rem 1rem .9rem; }
+.scr-name { font-family: var(--th-display); font-size: 2.1rem; font-weight: 700; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-line { margin-top: .4rem; font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-line .todo_critical { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+
+#screen-page { position: fixed; right: 1.2rem; bottom: 1.2rem; padding: .3rem 1rem; border-radius: var(--th-radius) 0; background: var(--th-header); color: var(--th-header-ink); font-weight: 600; font-size: 1.3rem; }
+#screen-lost { position: fixed; inset: 0 0 auto; padding: .5rem 1rem; background: #b3261e; color: #fff; text-align: center; font-weight: 600; font-size: 1.4rem; }
+
+@media (orientation: portrait) {
+    .scr-summary { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); grid-template-areas: "pic" "todos" "notes"; }
+    .scr-nopic { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "todos" "notes"; }
+}

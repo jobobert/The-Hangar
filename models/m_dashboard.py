@@ -6,8 +6,8 @@
 
 import hashlib as _dash_hashlib
 
-DASH_MODEL_SECTIONS = ('fleet', 'head', 'diagram', 'fieldnotes', 'todos', 'log', 'more')
-DASH_OVERVIEW_SECTIONS = ('overview',)
+DASH_MODEL_SECTIONS = ('fleet', 'head', 'display', 'diagram', 'fieldnotes', 'todos', 'log', 'more')
+DASH_OVERVIEW_SECTIONS = ('display', 'overview')
 
 # Status moves offered on the dashboard: state id -> (previous, next). The same
 # moves as model/flowchart, without Retired: that takes a model off the
@@ -40,15 +40,23 @@ def _dash_todo_counts(model_ids):
     return counts
 
 
-def _dash_addable():
-    """Models that could be put on the dashboard: not retired, not on it yet."""
-    return db((db.model.selected != True) & (db.model.modelstate != 1)).select(
-        db.model.id, db.model.name, orderby=db.model.name)
+def dash_find(text, limit=10):
+    """Models matching every word, in the name, maker or type. Names that start
+    with the text come first."""
+    query = db.model.modelstate != 1
+    for word in text.split():
+        query &= (db.model.name.contains(word) | db.model.manufacturer.contains(word) |
+                  db.model.modeltype.contains(word))
+    rows = db(query).select(db.model.id, db.model.name, db.model.modelstate, db.model.modeltype,
+                            db.model.manufacturer, db.model.selected, orderby=db.model.name)
+    text = text.lower()
+    rows = sorted(rows, key=lambda m: (not m.name.lower().startswith(text), text not in m.name.lower()))
+    return dict(found=rows[:limit], total=len(rows))
 
 
 def _dash_fleet(model):
     models = db(fleetQuery()).select(db.model.ALL, orderby=db.model.name)
-    return dict(models=models, counts=_dash_todo_counts([m.id for m in models]), addable=_dash_addable())
+    return dict(models=models, counts=_dash_todo_counts([m.id for m in models]))
 
 
 def _dash_overview(model):
@@ -193,3 +201,106 @@ def _dash_post_more(model):
 DASH_POST = dict(fleet=_dash_post_select, overview=_dash_post_select, head=_dash_post_head,
                  fieldnotes=_dash_post_fieldnotes, todos=_dash_post_todos, log=_dash_post_log,
                  more=_dash_post_more)
+
+
+# ---- The display (default/display): a view-only screen that cannot scroll. ----
+# One row holds what it shows. The dashboard's controller writes it; the display
+# polls it, and reports back what only it can know: how many pages the content
+# makes on its screen, and how much of a diagram fits.
+
+db.define_table('wall_display',
+    # A plain id, not a reference: a reference would delete this row with its model.
+    Field('model_id', type='integer'),
+    Field('panel', type='string', default='all'),
+    Field('rev', type='integer', default=1),        # changes with model or panel
+    Field('page_no', type='integer', default=0),
+    Field('page_count', type='integer', default=0),      # 0 = not reported yet
+    Field('zoom', type='integer', default=0),
+    Field('pan_x', type='double', default=.5),      # centre of the picture, 0 to 1
+    Field('pan_y', type='double', default=.5),
+    Field('fit_x', type='double', default=1.0),     # part of the picture seen at zoom 0,
+    Field('fit_y', type='double', default=1.0),     # over 1 when there is space to spare
+    Field('seen_at', type='datetime'),
+)
+
+DISPLAY_PANELS = (('summary', 'Summary'), ('wiring', 'Wiring'), ('todos', 'Todos'), ('fieldnotes', 'Field notes'))
+DISPLAY_ZOOM_STEP = 1.4
+DISPLAY_ZOOM_MAX = 7
+_DISPLAY_START = dict(page_no=0, page_count=0, zoom=0, pan_x=.5, pan_y=.5, fit_x=1.0, fit_y=1.0)
+
+
+def display_row():
+    row = db(db.wall_display).select(limitby=(0, 1), orderby=db.wall_display.id).first()
+    return row or db.wall_display(db.wall_display.insert(model_id=None))
+
+
+def display_shown(row):
+    """(model, panel) really on screen. A model that has left the dashboard, or a
+    diagram that is gone, falls back instead of leaving a blank screen."""
+    model = db((db.model.id == row.model_id) & fleetQuery()).select(db.model.ALL).first() if row.model_id else None
+    if not model or row.panel == 'all':
+        return None, 'all'
+    if row.panel == 'wiring' and not model.diagram:
+        return model, 'summary'
+    return model, row.panel
+
+
+def display_connected(row):
+    return bool(row.seen_at) and abs((request.now - row.seen_at).total_seconds()) < 90
+
+
+def display_content(model, panel):
+    data = dict(model=model, panel=panel)
+    if panel == 'all':
+        data.update(_dash_overview(None))
+    else:
+        data.update(_dash_todos(model))
+    return response.render('dash/screen.load', data)
+
+
+def _display_span(row, axis):
+    """Part of the picture visible along an axis at the current zoom, at most 1."""
+    return min(1, row['fit_' + axis] / DISPLAY_ZOOM_STEP ** row.zoom)
+
+
+def _display_clamp(row, axis, value):
+    half = _display_span(row, axis) / 2
+    return max(half, min(1 - half, value))
+
+
+def _dash_display(model):
+    row = display_row()
+    shown, panel = display_shown(row)
+    return dict(row=row, shown=shown, panel=panel, connected=display_connected(row),
+                can_pan={a: _display_span(row, a) < .999 for a in 'xy'})
+
+
+def _dash_post_display(model):
+    pv, row = request.post_vars, display_row()
+    shown, panel = display_shown(row)
+    if pv.show:
+        # Only a model on the dashboard; keep the view if it has it.
+        if model and model.selected and model.modelstate != 1:
+            keep = panel if panel != 'all' else 'summary'
+            row.update_record(model_id=model.id, panel=keep, rev=row.rev + 1, **_DISPLAY_START)
+        else:
+            response.flash = 'Put this model on the dashboard first'
+    elif pv.panel == 'all' or (shown or model) and pv.panel in dict(DISPLAY_PANELS):
+        target = shown or model
+        row.update_record(model_id=target.id if target else row.model_id, panel=pv.panel,
+                          rev=row.rev + 1, **_DISPLAY_START)
+    elif pv.page in ('1', '-1'):
+        row.update_record(page_no=max(0, min(max(row.page_count, 1) - 1, row.page_no + int(pv.page))))
+    elif pv.zoom in ('1', '-1', '0'):
+        row.zoom = max(0, min(DISPLAY_ZOOM_MAX, row.zoom + int(pv.zoom))) if pv.zoom != '0' else 0
+        row.update_record(zoom=row.zoom, pan_x=_display_clamp(row, 'x', row.pan_x),
+                          pan_y=_display_clamp(row, 'y', row.pan_y))
+    elif pv.move in ('left', 'right', 'up', 'down'):
+        axis = 'x' if pv.move in ('left', 'right') else 'y'
+        step = _display_span(row, axis) * .4 * (-1 if pv.move in ('left', 'up') else 1)
+        row.update_record(**{'pan_' + axis: _display_clamp(row, axis, row['pan_' + axis] + step)})
+    return {}
+
+
+_DASH_DATA['display'] = _dash_display
+DASH_POST['display'] = _dash_post_display

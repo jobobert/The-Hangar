@@ -82,9 +82,35 @@
         }).done(function (html, status, xhr) {
             put(name, html, xhr);
             check(name);
+            // The display measures its pages a moment later.
+            if (name === 'display') [2500, 5000].forEach(function (ms) { setTimeout(check, ms); });
         }).fail(function () {
             $.web2py.flash('Not saved: the server did not answer. Nothing you typed was lost, so try again.');
         }).always(function () { saving[name] = false; });
+    });
+
+    // ---- Search for a model to add ----
+    var findTimer = null;
+
+    function find(input) {
+        var text = input.value.trim(), out = input.form.querySelector('.dash-found');
+        clearTimeout(findTimer);
+        if (!text) return out.replaceChildren();
+        $.get(cfg.find, { q: text }).done(function (html) {
+            if (input.value.trim() === text) $(out).html(html);    // else a later search is on its way
+        }).fail(function () { out.textContent = 'Search did not work. Try again.'; });
+    }
+
+    document.addEventListener('input', function (e) {
+        if (!e.target.matches('.dash-find input')) return;
+        clearTimeout(findTimer);
+        findTimer = setTimeout(find, 250, e.target);
+    });
+    // Enter searches; it must not add whichever model happens to be first.
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || !e.target.matches('.dash-find input')) return;
+        e.preventDefault();
+        find(e.target);
     });
 
     // ---- Field notes ----

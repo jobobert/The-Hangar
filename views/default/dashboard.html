@@ -15,6 +15,7 @@
     </div>
     <div>
         {{dash_box('head')}}
+        {{dash_box('display')}}
         <div class="dash-work">
             {{dash_box('diagram')}}
             <div class="dash-side">
@@ -42,6 +43,7 @@
     <div class="dash-links">
         <a class="btn btn-outline-secondary" href="{{=URL('default', 'setui', args=[''])}}">Cards</a>
     </div>
+    {{dash_box('display')}}
     {{dash_box('overview')}}
 </div>
 {{pass}}
@@ -50,6 +52,7 @@
 {{=ASSIGNJS(_dash=dict(
     section=URL('default', 'dashboard_section.load'),
     version=URL('default', 'dashboard_version.json', args=[model.id] if model else []),
+    find=URL('default', 'dashboard_find.load'),
     home=URL('default', 'dashboard'),
     model=model.id if model else None,
     fingerprints=fingerprints))}}

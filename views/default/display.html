@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{=response.title}}</title>
+    <link rel="shortcut icon" href="{{=URL('static', 'images/favicon.ico')}}" type="image/x-icon" />
+    <link rel="stylesheet" href="{{=URL('static', 'css/bootstrap.min.css')}}" />
+    <link rel="stylesheet" href="{{=URL('static', 'css/thehangar.css', vars=dict(v=static_cachebust('css/thehangar.css')))}}" />
+    {{include '_theme.html'}}
+    <link rel="stylesheet" href="{{=URL('static', 'css/display.css', vars=dict(v=static_cachebust('css/display.css')))}}" />
+</head>
+<body class="scr">
+    <main id="screen"></main>
+    <div id="screen-page" hidden></div>
+    <div id="screen-lost" role="status" hidden></div>
+    <script>{{=ASSIGNJS(_display=dict(
+        state=URL('default', 'display_state.json'), report=URL('default', 'display_report'), blank=URL('static', 'icons/drawn/nopicture.svg'), build=build))}}</script>
+    <script src="{{=URL('static', 'js/viz-global.js')}}"></script>
+    <script src="{{=URL('static', 'js/display.js', vars=dict(v=static_cachebust('js/display.js')))}}"></script>
+</body>
+</html>

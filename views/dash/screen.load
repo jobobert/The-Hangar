@@ -1,0 +1,40 @@
+{{def scr_state(m):}}<span class="scr-state modelstate_bg_{{=m.modelstate}}">{{=m.modelstate.name if m.modelstate else 'Unknown'}}</span>{{return}}
+{{def scr_todos():}}
+{{if not todos:}}<p class="scr-none">Nothing to do.</p>{{pass}}
+<ul class="scr-todos">
+    {{for todo in todos:}}<li><span class="{{='todo_critical' if todo.critical else ''}}">{{=todo.todo}}</span>{{if todo.notes and panel == 'todos':}}<div class="scr-small">{{=MARKMIN(todo.notes)}}</div>{{pass}}</li>{{pass}}
+</ul>
+{{return}}
+{{if panel == 'all':}}
+<div class="scr-tiles">
+    {{for m in models:}}
+    {{total, _critical = counts.get(m.id, (0, 0))}}
+    {{urgent = critical.get(m.id, [])}}
+    <div class="scr-tile modelstate_border-left_{{=m.modelstate}}">
+        <div class="scr-pic">{{if m.img:}}<img src="{{=URL('default', 'download', args=m.img, extension='html')}}" alt="" />{{else:}}<img class="scr-blank" src="{{=URL('static', 'icons/drawn/nopicture.svg')}}" alt="" />{{pass}}</div>
+        <div class="scr-tile-body">
+            <div class="scr-name">{{=m.name}}</div>
+            <div class="scr-line">{{scr_state(m)}} {{='%s todo%s' % (total, '' if total == 1 else 's') if total else 'No todos'}}</div>
+            {{if urgent:}}<div class="scr-line"><span class="todo_critical">{{=urgent[0]}}</span>{{if len(urgent) > 1:}} +{{=len(urgent) - 1}} more critical{{pass}}</div>{{pass}}
+        </div>
+    </div>
+    {{pass}}
+</div>
+{{if not models:}}<p class="scr-none scr-middle">No models are on the dashboard.</p>{{pass}}
+{{else:}}
+<header class="scr-head"><h1>{{=model.name}}</h1>{{if panel != 'summary':}}<span class="scr-title">{{=dict(DISPLAY_PANELS)[panel]}}</span>{{pass}}{{scr_state(model)}}</header>
+{{if panel == 'summary':}}
+<div class="scr-summary{{='' if model.img else ' scr-nopic'}}">
+    {{if model.img:}}<div class="scr-pic"><img src="{{=URL('default', 'download', args=model.img, extension='html')}}" alt="" /></div>{{pass}}
+    <section class="scr-box scr-box-todos"><h2>Todos</h2><div class="scr-clip">{{scr_todos()}}</div><p class="scr-more" hidden></p></section>
+    <section class="scr-box scr-box-notes"><h2>Field notes</h2><div class="scr-clip scr-notes">{{if model.fieldnotes:}}{{=MARKMIN(model.fieldnotes)}}{{else:}}<p class="scr-none">No field notes yet.</p>{{pass}}</div><p class="scr-more" hidden></p></section>
+</div>
+{{elif panel == 'wiring':}}
+<div class="scr-wire" data-dot="{{=model.diagram}}"></div>
+{{else:}}
+<div class="scr-window"><div class="scr-flow">
+    {{if panel == 'todos':}}{{scr_todos()}}
+    {{else:}}<div class="scr-notes">{{if model.fieldnotes:}}{{=MARKMIN(model.fieldnotes)}}{{else:}}<p class="scr-none">No field notes yet.</p>{{pass}}</div>{{pass}}
+</div></div>
+{{pass}}
+{{pass}}

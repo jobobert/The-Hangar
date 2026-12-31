@@ -1,9 +1,4 @@
-{{if addable:}}
-<form class="dash-add" method="post">
-    <select class="form-control" name="add" aria-label="Add a model to the dashboard" required>
-        <option value="">Add a model…</option>
-        {{for m in addable:}}<option value="{{=m.id}}">{{=m.name}}</option>{{pass}}
-    </select>
-    <button class="btn btn-outline-secondary" type="submit">Add</button>
+<form class="dash-find" method="post" role="search">
+    <input class="form-control" type="search" name="find" placeholder="Add a model: search" aria-label="Search for a model to add to the dashboard" autocomplete="off" />
+    <div class="dash-found" aria-live="polite"></div>
 </form>
-{{pass}}

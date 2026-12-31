@@ -1,0 +1,9 @@
+{{for m in found:}}
+{{if m.selected:}}
+<a class="dash-found-row" href="{{=URL('default', 'dashboard', args=m.id, extension='html')}}"><b>{{=m.name}}</b><span>Already here, open it</span></a>
+{{else:}}
+<button class="dash-found-row" type="submit" name="add" value="{{=m.id}}"><b>{{=m.name}}</b><span>{{=', '.join(x for x in (m.modelstate.name if m.modelstate else '', m.modeltype, m.manufacturer) if x)}}</span></button>
+{{pass}}
+{{pass}}
+{{if not found:}}<p>No match. Retired models are not listed.</p>{{pass}}
+{{if total > len(found):}}<p>{{=total - len(found)}} more. Keep typing to narrow it down.</p>{{pass}}
