@@ -23,7 +23,7 @@ def update():
     disable_autocomplete(form)
     if form.process().accepted:
         session.flash = "Protocol Added/Updated"
-        redirect(URL('protocol', 'index', extension="html"))
+        redirect(URL('protocol', 'index', args=form.vars.id, extension="html"))
     elif form.errors:
         response.flash = "Error Adding/Updating Protocol"
     else:

@@ -35,10 +35,11 @@ def update():
     response.title = "Add/Update Battery"
 
     form = SQLFORM(db.battery, request.args(0), upload=URL('default', 'download'), showid=False, submit_button='Submit')
-    form.process(
-        message_onsuccess='Document %s' % ('updated' if request.args else 'added'),
-        next=(URL('battery', 'index', args=form.vars.id, extension="html"))
-    )
+    form.process(message_onsuccess='Battery %s' % ('updated' if request.args else 'added'))
+
+    if form.accepted:
+        session.flash = response.flash     # keep the message across the redirect
+        redirect(URL('battery', 'index', args=form.vars.id, extension="html"))
     
     disable_autocomplete(form)
 

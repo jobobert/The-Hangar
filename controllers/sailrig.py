@@ -23,9 +23,12 @@ def update():
 
     form = SQLFORM(db.sailrig, request.args(0), upload=URL('default', 'download'), showid=False).process(
         formname='updateform',
-        message_onsuccess='Rig %s' % ('updated' if request.args else 'added'),
-        next=(URL('sailrig', 'index', args=request.vars.id, extension='html'))
+        message_onsuccess='Rig %s' % ('updated' if request.args else 'added')
     )
+    if form.accepted:
+        session.flash = response.flash     # keep the message across the redirect
+        redirect(URL('sailrig', 'index', args=form.vars.id, extension='html'))
+
     disable_autocomplete(form)
 
     return dict(form=form)

@@ -15,9 +15,11 @@ def update():
     response.title = "Add/Update Paint Type"
 
     form = SQLFORM(db.paint, request.args(0), upload=URL('default', 'download'), showid=False, submit_button='Submit').process(
-        message_onsuccess='Document %s' % ('updated' if request.args else 'added'),
-        next=(URL('paint', 'index', args=request.vars.id, extension="html"))
+        message_onsuccess='Paint %s' % ('updated' if request.args else 'added')
     )
+    if form.accepted:
+        session.flash = response.flash     # keep the message across the redirect
+        redirect(URL('paint', 'index', args=form.vars.id, extension="html"))
     
     disable_autocomplete(form)
 

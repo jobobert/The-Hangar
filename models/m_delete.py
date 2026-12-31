@@ -70,7 +70,7 @@ DELETABLE = {
     'packingitems': ('packinglist', 'listview'),
     'hardware':     ('hardware',    'listview'),
     'propeller':    ('propeller',   'listview'),
-    'sailrig':      ('sailrig',     'index'),
+    'sailrig':      ('sailrig',     'listview'),
 }
 
 # Human wording for the impact summary.
