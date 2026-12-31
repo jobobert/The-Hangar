@@ -351,15 +351,7 @@ def updatestate():
 
     model = db.model(model_id)
 
-    old_modelstate = model.modelstate
-    new_modelstate = db.modelstate(state_id)
-
-    db(db.model.id == model_id).update(modelstate=new_modelstate)
-
-    notes = "State changed from **{}** to **{}**".format(
-        old_modelstate.name, new_modelstate.name)
-
-    log_activity(model.id, 'StateChange', notes)
+    change_model_state(model, state_id)
 
     return redirect(URL('model', 'index.html', args=model_id))
 

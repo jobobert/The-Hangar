@@ -394,21 +394,34 @@ def index():
 
 def dashboard():
     """The selected-fleet dashboard. Scope is always db.model.selected —
-    no request var can widen it. args(0), if given, is the model to detail."""
+    no request var can widen it. args(0), if given, is the model to work on.
+    The sections come from models/m_dashboard.py."""
 
     response.title = 'The Hangar: Dashboard'
 
-    models = db(fleetQuery()).select(db.model.ALL, orderby=db.model.name)
-
-    selected = -1
-    selectedmodel = None
+    model = None
     if request.args(0):
-        model_id = VerifyTableID('model', request.args(0))
-        if model_id:
-            selected = model_id
-            selectedmodel = db.model(model_id)
+        model_id = VerifyTableID('model', request.args(0), URL('default', 'dashboard'))
+        model = db.model(model_id)
+        response.title = 'Dashboard: ' + model.name
 
-    return dict(models=models, selected=selected, selectedmodel=selectedmodel)
+    sections = dash_render(model)
+    return dict(model=model, sections=sections, fingerprints=dash_fingerprints(sections))
+
+
+def dashboard_section():
+    """One dashboard section: args are the section, then the model if one is
+    open. A POST saves that section's form first."""
+    session.forget(response)
+    name = request.args(0)
+    model = db.model(VerifyTableID('model', request.args(1))) if request.args(1) else None
+    if name not in (DASH_MODEL_SECTIONS if model else DASH_OVERVIEW_SECTIONS):
+        raise HTTP(404)
+    extra = {}
+    if request.env.request_method == 'POST' and name in DASH_POST:
+        extra = DASH_POST[name](model)
+        model = db.model(model.id) if model else None
+    return dash_section(name, model, **extra)
 
 
 def setui():
@@ -428,28 +441,16 @@ def setui():
 
 
 def dashboard_version():
-    """Lightweight fingerprint of dashboard data — used by the 30s auto-refresh poll."""
+    """Fingerprint per dashboard section, for the auto-refresh poll. args(0) is
+    the open model; gone means it no longer exists."""
+    session.forget(response)
     response.generic_patterns = ['json']
-    model_ids = [r.id for r in db(fleetQuery()).select(db.model.id)]
-
-    act_max = 0
-    todo_max = 0
-    todo_done = 0
-    if model_ids:
-        act = db(db.activity.model.belongs(model_ids)).select(
-            db.activity.id.max(), db.activity.id.count()
-        ).first()
-        act_max = (act[db.activity.id.max()] or 0) + (act[db.activity.id.count()] or 0)
-
-        td = db(db.todo.model.belongs(model_ids)).select(
-            db.todo.id.max(), db.todo.id.count()
-        ).first()
-        todo_max = (td[db.todo.id.max()] or 0) + (td[db.todo.id.count()] or 0)
-        # Completing a todo changes neither the count nor the highest id.
-        todo_done = db(db.todo.model.belongs(model_ids) & (db.todo.complete == True)).count()
-
-    fingerprint = '%d-%d-%d-%d' % (len(model_ids), act_max, todo_max, todo_done)
-    return dict(fingerprint=fingerprint)
+    model = None
+    if request.args(0):
+        model = db.model(request.args(0)) if request.args(0).isdigit() else None
+        if not model:
+            return dict(gone=True)
+    return dict(sections=dash_fingerprints(dash_render(model)))
 
 # ---- action to server uploaded static content (required) ---
 

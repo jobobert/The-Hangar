@@ -30,16 +30,12 @@
   <link rel="stylesheet" href="{{=URL('static','css/print.css')}}" media="print" />
   <link rel="shortcut icon" href="{{=URL('static','images/favicon.ico')}}" type="image/x-icon" />
   <link rel="apple-touch-icon" href="{{=URL('static','images/favicon.png')}}" />
-  <link rel="stylesheet" href="{{=URL('static', 'css/fullcalendar/core/main.min.css')}}" />
-  <link rel="stylesheet" href="{{=URL('static', 'css/fullcalendar/daygrid/main.min.css')}}" />
   <!-- All JavaScript at the bottom, except for Modernizr which enables
          HTML5 elements & feature detects -->
 
   <link rel="stylesheet" href="{{=URL('static','js/markitup/skins/markitup/style.css')}}" />
   <link rel="stylesheet" href="{{=URL('static','js/markitup/sets/markmin/style.css')}}" />
 
-  <script src="{{=URL('static', 'js/fullcalendar/core/main.min.js')}}"></script>
-  <script src="{{=URL('static', 'js/fullcalendar/daygrid/main.min.js')}}"></script>
 
   <!-- Favicons -->
   {{include 'web2py_ajax.html'}}
@@ -76,7 +72,7 @@
   {{block page_js}}{{end page_js}}
   <script type="text/javascript">
     $(document).ready(function () {
-      $("textarea").markItUp(mySettings);
+      $("textarea:not(.no-markitup)").markItUp(mySettings);
       $('img').on("error", function () {
         $(this).attr('src', "{{=URL('static', 'icons/nopicture_light.png') }}");
       });

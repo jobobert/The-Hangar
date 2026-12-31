@@ -1,0 +1,77 @@
+{{
+tabs = [('desc', 'Description'), ('attr', 'Attributes')]
+if components: tabs.append(('comp', 'Components'))
+if switches: tabs.append(('swit', 'Switches'))
+if tools: tabs.append(('tool', 'Tools'))
+if attachments: tabs.append(('atta', 'Attachments'))
+}}
+<div class="dash-panel">
+    <div class="dash-panel-head">
+        <ul class="nav nav-pills" id="tab-list" role="tablist">
+            {{for key, label in tabs:}}
+            <li class="nav-item"><a class="nav-link dashboard-tab{{=' active' if key == 'desc' else ''}}" id="tab{{=key}}" data-toggle="tab" role="tab" href="#t{{=key}}">{{=label}}</a></li>
+            {{pass}}
+        </ul>
+        {{if model.modelcategory == 'Dynamic':}}
+        <form method="post"><button class="btn btn-outline-secondary" type="submit" name="flight" value="1">Log {{=activity_type_label('Flight', model.modeltype).lower()}}</button></form>
+        {{pass}}
+        {{=renderModal('dashphoto', 'Change photo', photo_form, label='Change photo', button_class='btn btn-outline-secondary')}}
+    </div>
+    <div class="tab-content">
+        <div id="tdesc" class="tab-pane active" role="tabpanel">
+            {{if model.transmitter:}}
+            <p><b>Transmitter:</b> {{=model.transmitter.nickname or model.transmitter.name}}{{if model.protocol:}} / {{=model.protocol.name}}{{pass}}</p>
+            {{pass}}
+            {{if model.description:}}<p>{{=model.description}}</p>{{pass}}
+            {{=MARKMIN(model.notes or '')}}
+        </div>
+        <div id="tattr" class="tab-pane attribute-list" role="tabpanel">
+            <dl>
+                <dt>{{=db.model.haveplans.label}}</dt>
+                <dd>{{='Yes' if model.haveplans else 'No'}}</dd>
+                <dt>{{=db.model.havekit.label}}</dt>
+                <dd>{{='Yes' if model.havekit else 'No'}}</dd>
+                {{for key in sorted(f for f in db.model.fields if f.startswith('attr_') and model[f]):}}
+                {{off = any(key.startswith(prefix) and model.modeltype not in types for prefix, types in ATTR_PREFIX_TYPES.items())}}
+                <dt class="{{='model_attr_light' if off else ''}}">{{=db.model[key].label}}</dt>
+                <dd class="{{='model_attr_light' if off else ''}}">
+                    {{if db.model[key].type == 'double':}}{{=TwoDecimal(model[key])}} {{=ConvertMeasurementField(db.model, model, key)}}
+                    {{elif model[key] is True:}}Yes
+                    {{elif isinstance(model[key], (list, tuple)):}}{{=', '.join(str(v) for v in model[key])}}
+                    {{else:}}{{=model[key]}}{{pass}}
+                </dd>
+                {{pass}}
+            </dl>
+        </div>
+        {{if components:}}
+        <div id="tcomp" class="tab-pane" role="tabpanel"><ul class="dash-lines">
+            {{for row in components:}}
+            <li><div>{{=row.component.componenttype}}: <a href="{{=URL('component', 'index', args=row.component.id, extension='html')}}">{{=row.component.name}}</a>
+                <b>{{=row.model_component.purpose or ''}}</b>{{if row.model_component.channel:}} on channel <b>{{=row.model_component.channel}}</b>{{pass}}</div></li>
+            {{pass}}
+        </ul></div>
+        {{pass}}
+        {{if switches:}}
+        <div id="tswit" class="tab-pane" role="tabpanel"><ul class="dash-lines">
+            {{for sw in switches:}}
+            <li><div><b>{{=sw['switch']}}</b> {{=sw['purpose'] or ''}}
+                {{for pos, func in sw['positions'].items():}}<div class="dash-small">{{=pos}}: {{=func or ''}}</div>{{pass}}</div></li>
+            {{pass}}
+        </ul></div>
+        {{pass}}
+        {{if tools:}}
+        <div id="ttool" class="tab-pane" role="tabpanel"><ul class="dash-lines">
+            {{for row in tools:}}
+            <li><div>{{=row.tool.tooltype}}: <a href="{{=URL('tool', 'index', args=row.tool.id, extension='html')}}">{{=row.tool.name}}</a> {{=row.model_tool.purpose or ''}}</div></li>
+            {{pass}}
+        </ul></div>
+        {{pass}}
+        {{if attachments:}}
+        <div id="tatta" class="tab-pane" role="tabpanel"><ul class="dash-lines">
+            {{for attachment in attachments:}}
+            <li>{{=filetype_icon(attachment, 32)}} <a href="{{=URL('default', 'download', args=attachment.attachment, extension='html')}}" target="_blank">{{=attachment.name}}</a></li>
+            {{pass}}
+        </ul></div>
+        {{pass}}
+    </div>
+</div>

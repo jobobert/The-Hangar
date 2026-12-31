@@ -1,34 +1,3 @@
-{{if options == 'dashboard':}}
-
-<div class="row">
-    <form action="#" enctype="multipart/form-data" method="post">
-        <div class="form-group row" id="activity_notes__row">
-            <div class="col-12 col-sm-9">
-                <input autocomplete="off" class="form-control string" type="text" name="notes" />
-            </div>
-            <div class="col-12 col-sm-3">
-                <input type="submit" value="Add" class="btn btn-default" />
-            </div>
-            <input type="hidden" name="_formname" value="noteform" />
-            <input type="hidden" name="model" value="{{=model_id}}" />
-            <input type="hidden" name="activitytype" value="Note" />
-            <input type="hidden" name="activitydate" value="{{=request.now.strftime('%Y-%m-%d')}}" />
-        </div>
-    </form>
-</div>
-
-
-<div class="row mt-3 ml-3">
-    <dl>
-        {{for note in notes:}}
-        <dt>{{=note.activitydate.strftime('%b %d, %Y')}}</dt>
-        <dd>{{=MARKMIN(note.notes)}}</dd>
-        {{pass}}
-    </dl>
-</div>
-
-{{else:}}
-<!-- Not the dashboard view -->
 <div class="card">
     <div class="card-header">
         <h5 class="card-title">Notes</h5>
@@ -60,4 +29,3 @@
 
     </div>
 </div>
-{{pass}}

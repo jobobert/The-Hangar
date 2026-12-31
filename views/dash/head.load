@@ -1,0 +1,19 @@
+<div class="dash-head">
+    <h1>{{=model.name}}</h1>
+    <form class="dash-actions" method="post">
+        <a class="btn btn-outline-secondary" href="{{=URL('model', 'index', args=model.id, extension='html')}}">Full page</a>
+        <a class="btn btn-outline-secondary" href="{{=URL('model', 'update', args=model.id, extension='html')}}">Edit</a>
+        {{if model.modelstate != 1:}}
+        {{if model.selected:}}
+        <button class="btn btn-outline-secondary" type="submit" name="remove" value="{{=model.id}}">Take off dashboard</button>
+        {{else:}}
+        <button class="btn btn-primary" type="submit" name="add" value="{{=model.id}}">Put on dashboard</button>
+        {{pass}}
+        {{pass}}
+    </form>
+</div>
+<form class="dash-steps" method="post" aria-label="Status">
+    {{if back:}}<button class="btn btn-outline-secondary dash-back" type="submit" name="step" value="{{=back.id}}" title="Move back to {{=back.name}}">{{=back.name}}</button>{{pass}}
+    <span class="dash-now modelstate_bg_{{=model.modelstate}}" aria-current="step">{{=model.modelstate.name if model.modelstate else 'Unknown'}}</span>
+    {{if ahead:}}<button class="btn btn-outline-secondary dash-ahead" type="submit" name="step" value="{{=ahead.id}}" title="Move on to {{=ahead.name}}">{{=ahead.name}}</button>{{pass}}
+</form>

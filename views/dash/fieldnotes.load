@@ -1,0 +1,22 @@
+<div class="dash-panel{{=' dash-editing' if editing else ''}}">
+    <div class="dash-panel-head">
+        <h2>Field notes</h2>
+        <button class="btn btn-outline-secondary dash-view" type="button" data-dash-edit>{{='Edit' if model.fieldnotes else 'Add'}}</button>
+    </div>
+    {{if editing:}}
+    <p class="dash-warn">These notes were changed on another device while you were typing. The saved version is shown first, with yours below it. Save again to replace the saved version with yours.</p>
+    {{pass}}
+    <div class="dash-text{{='' if editing else ' dash-view'}}">
+        {{if model.fieldnotes:}}{{=MARKMIN(model.fieldnotes)}}{{else:}}<p class="dash-none">No field notes yet.</p>{{pass}}
+    </div>
+    <form class="dash-form" method="post">
+        <input type="hidden" name="base" value="{{=dash_text_hash(model.fieldnotes)}}" />
+        <textarea class="form-control no-markitup" name="fieldnotes" rows="8" aria-label="Field notes">
+{{=draft if editing else model.fieldnotes or ''}}</textarea>
+        <p class="dash-small mt-1 mb-0">Leave an empty line to start a new paragraph.</p>
+        <div class="dash-form-row">
+            <button class="btn btn-primary" type="submit">Save notes</button>
+            <button class="btn btn-outline-secondary" type="button" data-dash-cancel>Cancel</button>
+        </div>
+    </form>
+</div>

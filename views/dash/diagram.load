@@ -1,0 +1,14 @@
+{{if show:}}
+<div class="dash-panel">
+    <div class="dash-panel-head">
+        <h2>Wiring diagram</h2>
+        {{if model.diagram:}}<button class="btn btn-outline-secondary" type="button" data-wire-zoom>Enlarge</button>{{pass}}
+        <a class="btn btn-outline-secondary" href="{{=URL('diagram', 'editmodeldiagram', args=model.id, extension='html')}}">{{='Edit' if model.diagram else 'Add'}}</a>
+    </div>
+    {{if model.diagram:}}
+    <div class="dash-wire" data-dot="{{=model.diagram}}">Drawing…</div>
+    {{else:}}
+    <p class="dash-none">No wiring diagram yet.</p>
+    {{pass}}
+</div>
+{{pass}}

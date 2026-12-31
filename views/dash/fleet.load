@@ -1,0 +1,13 @@
+<ul class="dash-fleet">
+    {{for m in models:}}
+    {{on = m.id == model.id}}
+    {{total, critical = counts.get(m.id, (0, 0))}}
+    <li class="modelstate_border-left_{{=m.modelstate}}{{=' dash-on' if on else ''}}">
+        <a href="{{=URL('default', 'dashboard', args=m.id, extension='html')}}"{{if on:}} aria-current="page"{{pass}}>
+            <img src="{{=URL('default', 'download', args=m.img, extension='html')}}" alt="" />
+            <span>{{=m.name}}</span>
+            {{if total:}}<span class="dash-count{{=' dash-critical' if critical else ''}}" title="{{=total}} open todo{{='' if total == 1 else 's'}}{{=', %s critical' % critical if critical else ''}}">{{=total}}</span>{{pass}}</a>
+    </li>
+    {{pass}}
+</ul>
+{{include 'dash/_add.html'}}

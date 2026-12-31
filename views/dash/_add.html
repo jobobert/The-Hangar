@@ -1,0 +1,9 @@
+{{if addable:}}
+<form class="dash-add" method="post">
+    <select class="form-control" name="add" aria-label="Add a model to the dashboard" required>
+        <option value="">Add a model…</option>
+        {{for m in addable:}}<option value="{{=m.id}}">{{=m.name}}</option>{{pass}}
+    </select>
+    <button class="btn btn-outline-secondary" type="submit">Add</button>
+</form>
+{{pass}}

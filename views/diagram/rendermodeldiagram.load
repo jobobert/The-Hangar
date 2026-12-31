@@ -1,16 +1,5 @@
 <script src="{{=URL('static','js/viz-global.js')}}"></script>
 
-{{if options == 'dashboard':}}
-
-<div>
-    {{=A("Edit", _href=URL('diagram', 'editmodeldiagram.html', args=model_id ), _class="btn btn-primary")}}
-
-    <div style="overflow-x:auto">
-        <div id="graph-container" class="col"></div>
-    </div>
-</div>
-
-{{else:}}
 <div class="card">
     <div class="card-header">
         <h5 class="card-title" style="display: inline-block;">
@@ -32,9 +21,6 @@
     </div>
 
 </div>
-{{pass}}
-
-
 <script>
     // IIFE, not top-level declarations: this fragment is injected into a host page
     // that has its own script scope (views/model/index.html already declares a

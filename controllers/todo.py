@@ -4,20 +4,14 @@ def renderlist():
     
     activemodels = db(db.model.modelstate > 1)._select(db.model._id)
 
-    if request.args(0) == 'dashboard':
-        todo_query = db((db.todo.complete == False)
-                        & (db.todo.critical == True)
-                        & (db.todo.model.belongs(activemodels))
-                        )
-    else:
-        todo_query = db((db.todo.complete == False)
-                        & (db.todo.model.belongs(activemodels))
-                        )
+    todo_query = db((db.todo.complete == False)
+                    & (db.todo.model.belongs(activemodels))
+                    )
 
     todo_count = todo_query.count()
     todos = todo_query.select(orderby=db.todo.model.name)
 
-    return dict(todos=todos, todo_count=todo_count, options=request.args(0))
+    return dict(todos=todos, todo_count=todo_count)
 
 
 def rendercard():
@@ -53,7 +47,7 @@ def rendercard():
     todo_count = todo_query.count()
     todos = todo_query.select()
 
-    return dict(todos=todos, model_id=model_id, todo_count=todo_count, options=request.args(1), completeform=completeform, form=form)
+    return dict(todos=todos, model_id=model_id, todo_count=todo_count, completeform=completeform, form=form)
 
  
 def complete():
@@ -92,18 +86,3 @@ def update():
     disable_autocomplete(form)
 
     return dict(form=form)
-
-def newmodal():
-    # This is the controller to create a new todo in a modal...
-
-    fields = ["todo", "model", "critical", "notes"]
-
-    form = SQLFORM(db.todo, deletable=False, showid=False, fields=fields).process(
-        message_onsuccess='Document %s' % (
-            'updated' if request.args else 'added')
-        #,next=(URL('todo', 'listview', args=request.vars.id, extension="html"))
-    )
-
-    disable_autocomplete(form)
-
-    return dict(content=form)

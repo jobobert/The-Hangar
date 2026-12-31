@@ -1,0 +1,13 @@
+<div class="dash-panel">
+    <div class="dash-panel-head"><h2>Work log</h2></div>
+    <form class="dash-form-row" method="post">
+        <input class="form-control" type="text" name="notes" placeholder="What did you do?" aria-label="New work log entry" autocomplete="off" required />
+        <button class="btn btn-primary" type="submit">Add</button>
+    </form>
+    <dl class="dash-log">
+        {{for note in notes:}}
+        <dt>{{=note.activitydate.strftime('%b %d, %Y') if note.activitydate else ''}}</dt>
+        <dd class="dash-text">{{=MARKMIN(note.notes or '')}}</dd>
+        {{pass}}
+    </dl>
+</div>

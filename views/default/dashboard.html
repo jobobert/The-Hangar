@@ -1,234 +1,57 @@
 {{extend 'layout_dashboard.html'}}
 
+{{def dash_box(name):}}<div id="dash-{{=name}}" data-dash="{{=name}}">{{=XML(sections[name])}}</div>{{return}}
+
+<div class="dash-stale" role="status" hidden></div>
+
+{{if model:}}
 <div class="dash">
     <div>
         <div class="dash-links">
             <a class="btn btn-outline-secondary" href="{{=URL('default', 'dashboard')}}">Overview</a>
             <a class="btn btn-outline-secondary" href="{{=URL('default', 'setui', args=[''])}}">Cards</a>
         </div>
-        {{if not models:}}
-        <p>No models are selected. Choose Select on a model's page to add it here.</p>
-        {{else:}}
-        <ul class="dash-fleet">
-            {{for model in models:}}
-            <li class="modelstate_border-left_{{=model.modelstate}}{{=' dash-on' if int(model.id) == int(selected) else ''}}">
-                <a href="{{=URL('default', 'dashboard', args=model.id)}}"{{if int(model.id) == int(selected):}} aria-current="page"{{pass}}>
-                    <img src="{{=URL('default', 'download', args=model.img)}}" alt="" />
-                    <span>{{=model.name}}</span></a>
-            </li>
-            {{pass}}
-        </ul>
-        {{pass}}
+        {{dash_box('fleet')}}
     </div>
     <div>
-
-        {{if selected == -1:}}
-        {{=LOAD('activity', 'calendar.load')}}
-        <div class="mt-3" id="todorow">
-            {{=LOAD('todo','renderlist.load', args=['dashboard'], ajax=True, ajax_trap=True, target='todorow', content=DIV(IMG(_src=URL('static', 'images/waiting.gif')), 'Loading Todos'))}}
-        </div>
-
-        {{elif selectedmodel:}}
-
-        <div class="dash-head">
-            <h1>{{=selectedmodel.name}}</h1>
-            <span class="model-state modelstate_bg_{{=selectedmodel.modelstate}}">{{=selectedmodel.modelstate.name if selectedmodel.modelstate else 'Unknown'}}</span>
-            <div class="dash-actions">
-                <a class="btn btn-primary" href="{{=URL('model','index',args=selectedmodel.id,extension='html')}}">Details</a>
-                <a class="btn btn-outline-secondary" href="{{=URL('model','update',args=selectedmodel.id,extension='html')}}">Edit</a>
-                {{=LOAD('model','selected.load', args=[selectedmodel.id], ajax=True, content='...')}}
-                <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#todo">New Todo</button>
+        {{dash_box('head')}}
+        <div class="dash-work">
+            {{dash_box('diagram')}}
+            <div class="dash-side">
+                {{dash_box('fieldnotes')}}
+                {{dash_box('todos')}}
+                {{dash_box('log')}}
             </div>
         </div>
-
-        {{=LOAD('model','flowchart.load', args=[selectedmodel.id], ajax=True, content='Loading Flowchart..')}}
-
-        <div>
-            <div>
-                <ul id="tab-list" class="nav nav-pills border-bottom">
-                    <li class="nav-item"><a class="nav-link dashboard-tab active" data-toggle="tab" id="tabdesc" href="#tdescription">Description</a></li>
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabattr" href="#tattributes">Attributes</a></li>
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabnote" href="#tnotes">Notes</a></li>
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabtodo" href="#ttodos">Todos</a></li>
-                    {{if selectedmodel.get_componentcount() > 0:}}
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabcomp" href="#tcomponents">Components</a></li>
-                    {{pass}}
-                    {{if selectedmodel.get_toolcount() > 0:}}
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabtool" href="#ttools">Tools</a></li>
-                    {{pass}}
-                    {{if selectedmodel.get_attachmentcount() > 0:}}
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabatta" href="#tattachments">Attachments</a></li>
-                    {{pass}}
-                    {{if selectedmodel.get_switchcount() > 0:}}
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabswit" href="#tswitches">Switches</a></li>
-                    {{pass}}
-                    {{if selectedmodel.diagram:}}
-                    <li class="nav-item"><a class="nav-link dashboard-tab" data-toggle="tab" id="tabdiag" href="#tdiagram">Diagram</a></li>
-                    {{pass}}
-                </ul>
-
-                <div class="tab-content">
-                                <div id="tdescription" class="tab-pane active">
-                                    {{if selectedmodel.transmitter:}}
-                                    <div class="mb-3">
-                                        <b>Transmitter:</b> {{=selectedmodel.transmitter.nickname or selectedmodel.transmitter.name}}
-                                        {{if selectedmodel.protocol:}}
-                                        <b> / </b> {{=selectedmodel.protocol.name}}
-                                        {{pass}}
-                                    </div>
-                                    {{pass}}
-                                    {{=MARKMIN(selectedmodel.notes)}}
-                                </div>
-                                <div id="tnotes" class="tab-pane">
-                                    <div id="tnotes_content"></div>
-                                </div>
-                                <div id="ttodos" class="tab-pane">
-                                    <div id="ttodos_content"></div>
-                                </div>
-                                <div id="tattributes" class="tab-pane attribute-list">
-                                    <dl>
-                                        <dt>Have Plan:</dt>
-                                        <dd>{{=selectedmodel.haveplans}}</dd>
-                                        <dt>Have Kit:</dt>
-                                        <dd>{{=selectedmodel.havekit}}</dd>
-                                        {{for key in sorted(selectedmodel.__dict__):}}
-                                        {{if key.startswith('attr_') and selectedmodel[key]:}}
-                                        {{
-                                        c = ''
-                                        for prefix, types in ATTR_PREFIX_TYPES.items():
-                                            if key.startswith(prefix) and selectedmodel.modeltype not in types: c = 'model_attr_light'
-                                            pass
-                                        }}
-                                        <dt class="{{=c}}">{{=getattr(db.model, key).label}}</dt>
-                                        <dd class="{{=c}}">{{=selectedmodel[key]}}</dd>
-                                        {{pass}}
-                                        {{pass}}
-                                    </dl>
-                                </div>
-                                {{if selectedmodel.get_componentcount() > 0:}}
-                                <div id="tcomponents" class="tab-pane">
-                                    <div id="tcomponents_content"></div>
-                                </div>
-                                {{pass}}
-                                {{if selectedmodel.get_toolcount() > 0:}}
-                                <div id="ttools" class="tab-pane">
-                                    <div id="ttools_content"></div>
-                                </div>
-                                {{pass}}
-                                {{if selectedmodel.get_attachmentcount() > 0:}}
-                                <div id="tattachments" class="tab-pane">
-                                    <div id="tattachments_content"></div>
-                                </div>
-                                {{pass}}
-                                {{if selectedmodel.get_switchcount() > 0:}}
-                                <div id="tswitches" class="tab-pane">
-                                    <div id="tswitches_content"></div>
-                                </div>
-                                {{pass}}
-                                {{if selectedmodel.diagram:}}
-                                <div id="tdiagram" class="tab-pane">
-                                    <div id="tdiagram_content"></div>
-                                </div>
-                                {{pass}}
-                        </div>
-                    </div>
-                </div>
-
-        <script>
-        (function() {
-            var loaded = {};
-            var tabUrls = {
-                'tabnote':  ['{{=URL('activity','rendernotes.load',args=[selectedmodel.id,'dashboard'])}}', 'tnotes_content'],
-                'tabtodo':  ['{{=URL('todo','rendercard.load',args=[selectedmodel.id,'dashboard'])}}', 'ttodos_content'],
-                {{if selectedmodel.get_componentcount() > 0:}}
-                'tabcomp':  ['{{=URL('component','rendercard.load',args=[selectedmodel.id,'dashboard'])}}', 'tcomponents_content'],
-                {{pass}}
-                {{if selectedmodel.get_toolcount() > 0:}}
-                'tabtool':  ['{{=URL('tool','rendercard.load',args=[selectedmodel.id,'dashboard'])}}', 'ttools_content'],
-                {{pass}}
-                {{if selectedmodel.get_attachmentcount() > 0:}}
-                'tabatta':  ['{{=URL('attachment','rendercard.load',args=[selectedmodel.id,'dashboard'])}}', 'tattachments_content'],
-                {{pass}}
-                {{if selectedmodel.get_switchcount() > 0:}}
-                'tabswit':  ['{{=URL('switch','renderswitchtable.load',args=[selectedmodel.id,'dashboard'])}}', 'tswitches_content'],
-                {{pass}}
-                {{if selectedmodel.diagram:}}
-                'tabdiag':  ['{{=URL('diagram','rendermodeldiagram.load',args=[selectedmodel.id,'dashboard'])}}', 'tdiagram_content'],
-                {{pass}}
-            };
-
-            $('#tab-list a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
-                var tabId = $(e.target).attr('id');
-                if (tabUrls[tabId] && !loaded[tabId]) {
-                    loaded[tabId] = true;
-                    var url = tabUrls[tabId][0];
-                    var target = tabUrls[tabId][1];
-                    $('#' + target).html('<img src="{{=URL('static','images/waiting.gif')}}" /> Loading...');
-                    web2py_component(url, target);
-                }
-            });
-
-            // Auto-refresh: poll for changes every 30s and reload the active tab
-            var _dashFingerprint = null;
-            var _versionUrl = '{{=URL('default','dashboard_version.json')}}';
-
-            function refreshActiveTab() {
-                var activeId = $('#tab-list .nav-link.active').attr('id');
-                if (tabUrls[activeId]) {
-                    web2py_component(tabUrls[activeId][0], tabUrls[activeId][1]);
-                }
-            }
-
-            // Reloading a tab replaces its forms, so wait while one is in use.
-            function isTyping() {
-                var pane = document.querySelector('.tab-pane.active');
-                if (!pane) return false;
-                return Array.from(pane.querySelectorAll('input, textarea, select')).some(function(f) {
-                    if (f.type === 'hidden' || f.type === 'submit') return false;
-                    if (f.type === 'checkbox') return f.checked !== f.defaultChecked;
-                    if (f.tagName === 'SELECT') return f === document.activeElement;
-                    return f.value !== f.defaultValue;
-                });
-            }
-
-            setInterval(function() {
-                $.getJSON(_versionUrl, function(data) {
-                    if (_dashFingerprint !== null && _dashFingerprint !== data.fingerprint) {
-                        // Leave the old fingerprint so the next check tries again.
-                        if (isTyping()) return;
-                        refreshActiveTab();
-                    }
-                    _dashFingerprint = data.fingerprint;
-                });
-            }, 30000);
-        })();
-        </script>
-
-        {{else:}}
-        <div class="alert alert-warning mt-3">Model not found.</div>
-        {{pass}}
+        {{dash_box('more')}}
     </div>
 </div>
 
-<div class="modal fade" id="todo" tabindex="-1" role="dialog" aria-labelledby="New todo" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLongTitle">New Todo</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                {{if selectedmodel:}}
-                {{=LOAD('todo','newmodal.load', args=[selectedmodel.id], ajax=True, content=IMG(_src=URL('static', 'images/waiting.gif')))}}
-                {{else:}}
-                No model is available to attach a todo to, sorry.
-                {{pass}}
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            </div>
-        </div>
+<dialog class="dash-zoom" aria-label="Wiring diagram">
+    <div class="dash-zoom-bar">
+        <button class="btn btn-outline-secondary" type="button" data-zoom="out" aria-label="Smaller">−</button>
+        <button class="btn btn-outline-secondary" type="button" data-zoom="fit">Fit</button>
+        <button class="btn btn-outline-secondary" type="button" data-zoom="in" aria-label="Larger">+</button>
+        <button class="btn btn-primary" type="button" data-zoom="close">Close</button>
     </div>
+    <div class="dash-zoom-stage"></div>
+</dialog>
+<script src="{{=URL('static', 'js/viz-global.js')}}"></script>
+{{else:}}
+<div class="dash dash-all">
+    <div class="dash-links">
+        <a class="btn btn-outline-secondary" href="{{=URL('default', 'setui', args=[''])}}">Cards</a>
+    </div>
+    {{dash_box('overview')}}
 </div>
+{{pass}}
+
+<script>
+{{=ASSIGNJS(_dash=dict(
+    section=URL('default', 'dashboard_section.load'),
+    version=URL('default', 'dashboard_version.json', args=[model.id] if model else []),
+    home=URL('default', 'dashboard'),
+    model=model.id if model else None,
+    fingerprints=fingerprints))}}
+</script>
+<script src="{{=URL('static', 'js/dashboard.js', vars=dict(v=static_cachebust('js/dashboard.js')))}}"></script>

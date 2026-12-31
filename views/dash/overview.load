@@ -1,0 +1,33 @@
+{{if not models:}}
+<p>No models are on the dashboard yet. Add one here, or choose Select on a model's page.</p>
+{{pass}}
+<div class="dash-tiles">
+    {{for m in models:}}
+    {{total, _critical = counts.get(m.id, (0, 0))}}
+    <a class="dash-tile modelstate_border-left_{{=m.modelstate}}" href="{{=URL('default', 'dashboard', args=m.id, extension='html')}}">
+        <img{{if not m.img:}} class="dash-noimg"{{pass}} src="{{=URL('default', 'download', args=m.img, extension='html')}}" alt="" />
+        <span class="dash-tile-body">
+            <span class="dash-tile-name">{{=m.name}}</span>
+            <span class="dash-tile-line">
+                <span class="model-state modelstate_bg_{{=m.modelstate}}">{{=m.modelstate.name if m.modelstate else 'Unknown'}}</span>
+                <span>{{='%s todo%s' % (total, '' if total == 1 else 's') if total else 'No todos'}}</span>
+            </span>
+            {{for text in critical.get(m.id, [])[:3]:}}
+            <span class="todo_critical">{{=text}}</span>
+            {{pass}}
+            {{if len(critical.get(m.id, [])) > 3:}}<span>and {{=len(critical[m.id]) - 3}} more critical</span>{{pass}}
+        </span>
+    </a>
+    {{pass}}
+</div>
+{{include 'dash/_add.html'}}
+{{if elsewhere:}}
+<div class="dash-panel dash-elsewhere">
+    <h2>Critical todos on other models</h2>
+    <ul class="dash-lines">
+        {{for row in elsewhere:}}
+        <li><a href="{{=URL('default', 'dashboard', args=row.model.id, extension='html')}}">{{=row.model.name}}</a> <span class="todo_critical">{{=row.todo.todo}}</span></li>
+        {{pass}}
+    </ul>
+</div>
+{{pass}}

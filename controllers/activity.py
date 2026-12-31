@@ -190,7 +190,7 @@ def rendernotes():
 
     activities = activity_query.select(orderby=~db.activity.activitydate)
 
-    return dict(notes=activities, model_id=model_id, options=request.args(1))
+    return dict(notes=activities, model_id=model_id)
 
 
 def addflight():
