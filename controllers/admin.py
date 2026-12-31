@@ -582,9 +582,12 @@ def diagramedge_update():
                    fields=['name', 'stroke_color', 'stroke_width', 'stroke_style', 'arrow_start', 'arrow_end', 'sort_order'])
     disable_autocomplete(form)
 
-    if form.process().accepted:
-        if old_row and form.vars.name != old_row.name:
-            db(db.componenttype.diagram_edgeattrib == old_row.name).update(diagram_edgeattrib=form.vars.name)
+    old_name = old_row.name if old_row else None
+    if form.process(onvalidation=lambda form: name_all_diagram_wires()).accepted:
+        if old_name:
+            restyle_diagram_wires(old_name, form.vars.name)
+        if old_name and form.vars.name != old_name:
+            db(db.componenttype.diagram_edgeattrib == old_name).update(diagram_edgeattrib=form.vars.name)
         session.flash = "Saved"
         redirect(URL('admin', 'diagramedge_list'))
     elif form.errors:
@@ -614,7 +617,17 @@ def diagramedge_delete():
             row.name, in_use, 's' if in_use != 1 else '')
         redirect(URL('admin', 'diagramedge_list'))
 
-    db(db.diagramedge.id == de_id).delete()
+    # Models' diagrams don't block the delete, but say which ones use it first.
+    name_all_diagram_wires()
+    used_by = models_using_wire_type(row.name)
+    form = None
+    if used_by:
+        form = SQLFORM.factory(formstyle='divs', table_name='confirm_delete', submit_button='Delete edge type')
+        form.element('input[type=submit]')['_class'] = 'btn btn-danger'
+        if not form.process(formname='confirm_delete_edge_%s' % de_id, message_onsuccess=None).accepted:
+            return dict(row=row, used_by=used_by, form=form)
+
+    delete_wire_type(row)
     session.flash = "Deleted '%s'" % row.name
     redirect(URL('admin', 'diagramedge_list'))
 

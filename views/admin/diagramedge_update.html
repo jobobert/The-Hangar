@@ -17,6 +17,7 @@ Your submitted form contains the following errors:
         <h2>{{=controller_icon('tag', 48)}} Diagram Edge Type</h2>
     </div>
     <a href="{{=URL('admin', 'diagramedge_list')}}" class="btn btn-sm btn-outline-secondary mb-3">&larr; Edge Types</a>
+    {{if old_row:}}<p class="text-muted">Changes also apply to every wiring diagram that uses this type.</p>{{pass}}
 
     {{=makeFormField(form, 'name', FormFieldType.ROWS)}}
 

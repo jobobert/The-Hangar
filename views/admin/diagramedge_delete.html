@@ -1,0 +1,18 @@
+{{extend 'layout.html'}}
+
+<div class="container">
+    <h2 class="mt-3">Delete edge type: <i>{{=row.name}}</i></h2>
+
+    <div class="alert alert-warning">
+        {{=len(used_by)}} model{{='s use' if len(used_by) != 1 else ' uses'}} this type in {{='their' if len(used_by) != 1 else 'its'}} wiring diagram.
+        The wires will still be drawn the same way, but the diagram editor will list them as custom.
+    </div>
+
+    <ul class="list-group mb-3">
+        {{for m in used_by:}}
+        <li class="list-group-item py-1"><a href="{{=URL('diagram', 'editmodeldiagram', args=m.id)}}">{{=m.name}}</a></li>
+        {{pass}}
+    </ul>
+
+    {{=form_save_bar(form, A('Cancel', _href=URL('admin', 'diagramedge_list'), _class='btn btn-outline-secondary ml-2'))}}
+</div>

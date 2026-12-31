@@ -321,13 +321,122 @@ class _WireTypes(dict):
     def __missing__(self, name):
         return 'color = "#000000"; dir = none;'
 
-# name -> Graphviz edge attributes, generated live from the structured columns
-# so an admin edit in Wire Types takes effect without re-saving any diagram.
-diagram_edge_attribs = _WireTypes({
-    r.name: _style_to_dot_attribs(r)
-    for r in db(db.diagramedge.id > 0).select(
-        orderby=db.diagramedge.sort_order | db.diagramedge.name)
-})
+# Every wire in a saved diagram carries both its look and the name of its wire
+# type, as in: [color = "#a8700f"; dir = none; wiretype = "5v Servo";]. Graphviz
+# ignores the name; the app uses it to restyle saved diagrams and to say which
+# models use a type.
+#
+# The rule everything below keeps true: a named wire looks like its type. So
+# restyling a type rewrites the diagrams using it, and a wire recoloured by hand
+# loses the name and becomes a custom one. The diagram editor follows the same
+# rules in JS (views/diagram/editmodeldiagram.html); keep the two in step.
+_DOT_EDGE = re.compile(
+    r'''((?:->|--)\s*(?:"(?:[^"\\]|\\.)*"|[\w.]+)(?::(?:"[^"]*"|\w+))*\s*\[)'''
+    r'''((?:"(?:[^"\\]|\\.)*"|[^\]"])*)\]''')
+_DOT_WIRE_NAME = re.compile(r'\bwiretype\s*=\s*"((?:[^"\\]|\\.)*)"\s*;?')
+_DOT_ARROWS = re.compile(r'\b(?:dir|arrowhead|arrowtail)\s*=\s*\w+\s*;?\s*')
+
+def wire_dot_attribs(row):
+    """A wire type's look plus its name, as written into a diagram."""
+    name = row.name.replace('\\', '\\\\').replace('"', '\\"')
+    return f'{_style_to_dot_attribs(row)} wiretype = "{name}";'
+
+def _wire_types():
+    """name -> attributes, in list order. Read fresh, so it is right after a change."""
+    return {r.name: wire_dot_attribs(r) for r in db(db.diagramedge.id > 0).select(
+        orderby=db.diagramedge.sort_order | db.diagramedge.name)}
+
+def _wire_look(attribs, arrows=True):
+    """An edge's attributes without its type name, comparable as text. Arrowheads
+    are left out for the older undirected diagrams, which cannot draw them."""
+    look = _DOT_WIRE_NAME.sub('', attribs or '')
+    if not arrows:
+        look = _DOT_ARROWS.sub('', look)
+    return re.sub(r'\s+', '', look).rstrip(';')
+
+def _wire_name(attribs):
+    m = _DOT_WIRE_NAME.search(attribs or '')
+    return re.sub(r'\\(.)', r'\1', m.group(1)) if m else None
+
+def _wire_type_of(attribs, types):
+    """The wire type an edge belongs to, or None for a custom one."""
+    name, look = _wire_name(attribs), _wire_look(attribs, False)
+    if name in types and look in ('', _wire_look(types[name], False)):
+        return name
+    if not look:
+        return None
+    for arrows in (True, False):
+        for t, a in types.items():
+            if _wire_look(attribs, arrows) == _wire_look(a, arrows):
+                return t
+    return None
+
+def _wire_attribs_for(dot, attribs):
+    """A type's attributes, less the arrowheads if this diagram is undirected."""
+    if re.search(r'^\s*digraph\b', dot, re.M):
+        return attribs
+    return _DOT_ARROWS.sub('', attribs).strip()
+
+def name_diagram_wires(dot):
+    """Name each wire after the type it looks like; un-name those that match none.
+
+    Runs on every save of model.diagram (its filter_in). Never changes a look,
+    except that a wire given only a name is filled in."""
+    if not dot:
+        return dot
+    types = _wire_types()
+
+    def rename(m):
+        attribs = m.group(2)
+        found = _wire_type_of(attribs, types)
+        if found and not _wire_look(attribs):
+            attribs = _wire_attribs_for(dot, types[found])
+        elif found != _wire_name(attribs):
+            attribs = _DOT_WIRE_NAME.sub('', attribs).rstrip()
+            if found:
+                name = _DOT_WIRE_NAME.search(types[found]).group(0)
+                attribs += ('' if attribs.endswith(';') else ';') + ' ' + name
+        return m.group(1) + attribs + ']'
+
+    return _DOT_EDGE.sub(rename, dot)
+
+def name_all_diagram_wires():
+    """Name the wires in every saved diagram. Call before changing any wire type:
+    diagrams saved before wires had names can only be matched by the current look."""
+    for row in db(db.model.diagram != None).select(db.model.id, db.model.diagram):
+        if name_diagram_wires(row.diagram) != row.diagram:
+            db(db.model.id == row.id).update(diagram=row.diagram)
+
+def models_using_wire_type(name):
+    """Models with this wire type in their diagram, by name. The sample wires in
+    a diagram's legend do not count."""
+    found = []
+    for row in db(db.model.diagram != None).select(db.model.id, db.model.name, db.model.diagram,
+                                                   orderby=db.model.name):
+        drawn = re.sub(r'// Legend.*?\n\}', '', row.diagram, flags=re.S)
+        if any(_wire_name(m.group(2)) == name for m in _DOT_EDGE.finditer(drawn)):
+            found.append(row)
+    return found
+
+def restyle_diagram_wires(old_name, new_name):
+    """Redraw every saved wire of a type after it was restyled or renamed."""
+    attribs = _wire_types()[new_name]
+    for row in db(db.model.diagram != None).select(db.model.id, db.model.diagram):
+        def restyle(m):
+            if _wire_name(m.group(2)) != old_name:
+                return m.group(0)
+            return m.group(1) + _wire_attribs_for(row.diagram, attribs) + ']'
+        dot = _DOT_EDGE.sub(restyle, row.diagram)
+        if dot != row.diagram:
+            db(db.model.id == row.id).update(diagram=dot)
+
+def delete_wire_type(row):
+    """Delete a wire type. Its wires keep their look and become custom ones."""
+    db(db.diagramedge.id == row.id).delete()
+    name_all_diagram_wires()
+
+# name -> Graphviz edge attributes, generated live from the structured columns.
+diagram_edge_attribs = _WireTypes(_wire_types())
 
 # LEGACY MERMAID SCAFFOLDING — only feeds the read-only Mermaid card that
 # renders already-saved model.diagram_mermaid text. Remove with the rest.
@@ -667,7 +776,8 @@ db.define_table('model'
                 , Field('final_disposition', type='string', label='Final Disposition', comment='How to liquidate the fleet')
                 , Field('final_value', type='double', label='Reasonable Value', comment='A reasonable value for the model')
                 , Field('fieldnotes', type='text', label='Field Notes', comment=markmin_comment, represent=lambda id, row: MARKMIN(row.notes))
-                , Field('diagram', type='text', label='Diagram Code (.dot)', comment=diagram_comment, represent=lambda id, row: XML(row.diagram))
+                , Field('diagram', type='text', label='Diagram Code (.dot)', comment=diagram_comment, represent=lambda id, row: XML(row.diagram),
+                        filter_in=name_diagram_wires)
                 # LEGACY MERMAID SCAFFOLDING — see the note near diagram_comment_mermaid_legacy above.
                 , Field('diagram_mermaid', type='text', label='Diagram Code (Mermaid) — Legacy', comment=diagram_comment_mermaid_legacy, represent=lambda id, row: XML(row.diagram_mermaid))
                 , Field('protocol', type='reference protocol', label='Protocol', comment='The radio protocol used by this model')
@@ -1952,11 +2062,7 @@ if not _migration_applied('diagramedge_seed_v1'):
             db.diagramedge.insert(name=_name, stroke_color=_color, stroke_width=_width,
                                   stroke_style=_style, arrow_start='none', arrow_end='none',
                                   dot_attribs=_attribs, sort_order=_i)
-        diagram_edge_attribs = _WireTypes({
-            r.name: _style_to_dot_attribs(r)
-            for r in db(db.diagramedge.id > 0).select(
-                orderby=db.diagramedge.sort_order | db.diagramedge.name)
-        })
+        diagram_edge_attribs = _WireTypes(_wire_types())
     _mark_migration('diagramedge_seed_v1')
 
 _BUILTIN_CT = {

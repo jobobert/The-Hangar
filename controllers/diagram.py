@@ -360,8 +360,10 @@ def diagramedge_json():
             old_name = db.diagramedge(de_id).name if de_id else None
             if old_name in BUILTIN_WIRE_TYPES and name != old_name:
                 return json.dumps({'error': f'"{old_name}" is built in, so its name cannot be changed'})
+            name_all_diagram_wires()
             if de_id:
                 db(db.diagramedge.id == de_id).update(**fields)
+                restyle_diagram_wires(old_name, name)
                 if name != old_name:
                     db(db.componenttype.diagram_edgeattrib == old_name).update(diagram_edgeattrib=name)
             else:
@@ -380,7 +382,11 @@ def diagramedge_json():
             in_use = db(db.componenttype.diagram_edgeattrib == row.name).count()
             if in_use:
                 return json.dumps({'error': f'"{row.name}" is used by {in_use} component type(s) — reassign first'})
-            db(db.diagramedge.id == de_id).delete()
+            name_all_diagram_wires()
+            used_by = [m.name for m in models_using_wire_type(row.name)]
+            if used_by and not request.post_vars.get('confirmed'):
+                return json.dumps({'used_by': used_by})
+            delete_wire_type(row)
             return json.dumps({'ok': True})
 
         return json.dumps({'error': 'Unknown action'})
@@ -390,11 +396,9 @@ def diagramedge_json():
         'id': r.id, 'name': r.name,
         'stroke_color': r.stroke_color, 'stroke_width': r.stroke_width, 'stroke_style': r.stroke_style,
         'arrow_start': r.arrow_start, 'arrow_end': r.arrow_end,
-        # Generated server-side from the structured columns above so the
-        # editor's findEdgeTypeName() reverse match is exact by construction —
-        # it compares against the same string creatediagramfromcomponents()
-        # emits, rather than re-deriving DOT in JS.
-        'dot_attribs': _style_to_dot_attribs(r),
+        # Generated server-side, so the editor writes and compares against the
+        # same string creatediagramfromcomponents() emits.
+        'dot_attribs': wire_dot_attribs(r),
         'sort_order': r.sort_order,
     } for r in rows])
 

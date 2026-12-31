@@ -80,8 +80,8 @@
                 <div class="mt-3">
                     <strong>Attributes</strong>
                     <div class="mt-1">
-                    {{for k,v in edge_attribs.items():}}
-                        <button type="button" class="btn btn-sm btn-secondary m-1" onclick="insertText('{{=v}}')">{{=k}}</button>
+                    {{for k in edge_attribs:}}
+                        <button type="button" class="btn btn-sm btn-secondary m-1" onclick="insertText(EDGE_ATTRIBS[this.textContent] || '')">{{=k}}</button>
                     {{pass}}
                     </div>
                 </div>
@@ -555,7 +555,7 @@ function parseDotEdges(dot) {
     const endIdx = dot.indexOf(endMarker, lineEnd);
     const edgesText = endIdx !== -1 ? dot.slice(lineEnd, endIdx) : dot.slice(lineEnd);
 
-    const re = /"?([^"\s:;{}\[\]<>]+)"?(?::(\w+))?\s*(?:->|--)\s*"?([^"\s:;\[\]{}<>]+)"?(?::(\w+))?\s*\[([^\]]*)\]/g;
+    const re = /"?([^"\s:;{}\[\]<>]+)"?(?::(\w+))?\s*(?:->|--)\s*"?([^"\s:;\[\]{}<>]+)"?(?::(\w+))?\s*\[((?:"(?:[^"\\]|\\.)*"|[^\]"])*)\]/g;
     const edges = [];
     let m;
     while ((m = re.exec(edgesText)) !== null) {
@@ -646,22 +646,60 @@ function getAllNodeIds(dot) {
     return [...nodeMap.entries()].map(([id, label]) => ({id, label}));
 }
 
-// Match an edge's raw attributes back to a wire-type name. Compares only the
-// style-significant attributes, ignoring dir/arrowhead/arrowtail: those are
-// no-ops in an undirected graph, so a legacy hand-written `color = "#a8700f";`
-// still resolves to the wire type whose current generated form is
-// `color = "#a8700f"; dir = none;`. Without this, every edge in every
-// pre-existing undirected diagram would fall through to the un-editable
-// '(custom)' row.
+// Which wire type an edge belongs to. Each wire carries its type's name
+// (wiretype = "..."), which counts only while the wire still looks like that
+// type; otherwise, and for diagrams saved before wires had names, the look
+// decides. Arrowheads are compared first, then ignored, because the older
+// undirected diagrams have none. Same rules as _wire_type_of() in models/db.py.
+const WIRE_NAME = /\bwiretype\s*=\s*"((?:[^"\\]|\\.)*)"\s*;?/;
+const WIRE_ARROWS = /\b(?:dir|arrowhead|arrowtail)\s*=\s*\w+\s*;?\s*/g;
+
+function wireLook(attribs, arrows) {
+    let look = (attribs || '').replace(WIRE_NAME, '');
+    if (!arrows) look = look.replace(WIRE_ARROWS, '');
+    return look.replace(/\s+/g, '').replace(/;+$/, '');
+}
+
 function findEdgeTypeName(attribs) {
-    const norm = s => (s || '')
-        .replace(/\b(?:dir|arrowhead|arrowtail)\s*=\s*\w+\s*;?/g, '')
-        .replace(/\s+/g, '');
-    const target = norm(attribs);
-    for (const [name, val] of Object.entries(EDGE_ATTRIBS)) {
-        if (target === norm(val)) return name;
+    const m = WIRE_NAME.exec(attribs || '');
+    const name = m ? m[1].replace(/\\(.)/g, '$1') : null;
+    const look = wireLook(attribs, false);
+    if (name !== null && name in EDGE_ATTRIBS && (!look || look === wireLook(EDGE_ATTRIBS[name], false))) return name;
+    if (!look) return '(custom)';
+    for (const arrows of [true, false]) {
+        for (const [type, val] of Object.entries(EDGE_ATTRIBS)) {
+            if (wireLook(attribs, arrows) === wireLook(val, arrows)) return type;
+        }
     }
     return '(custom)';
+}
+
+// dir/arrowhead/arrowtail are meaningless in an undirected graph.
+function wireAttribsFor(dot, attribs) {
+    return isDirected(dot) ? attribs : attribs.replace(WIRE_ARROWS, '').trim();
+}
+
+// Run fn over every wire's attributes in the document, the legend's included.
+function mapWires(dot, fn) {
+    const re = /((?:->|--)\s*(?:"(?:[^"\\]|\\.)*"|[\w.]+)(?::(?:"[^"]*"|\w+))*\s*\[)((?:"(?:[^"\\]|\\.)*"|[^\]"])*)\]/g;
+    return dot.replace(re, (all, head, attribs) => head + fn(attribs) + ']');
+}
+
+// Saving a wire type updates every saved diagram on the server. Do the same to
+// the one open here, which may hold unsaved edits. Call before the types are
+// reloaded; the function returned finishes the job afterwards.
+function trackWires(typeName) {
+    const mine = [];
+    mapWires(textarea.value, a => { mine.push(findEdgeTypeName(a) === typeName); return a; });
+    return newName => {
+        let i = 0;
+        textarea.value = mapWires(textarea.value, a => {
+            if (!mine[i++]) return a;
+            return newName ? wireAttribsFor(textarea.value, EDGE_ATTRIBS[newName])
+                           : a.replace(WIRE_NAME, '').trimEnd();
+        });
+        updateGraph();
+    };
 }
 
 function buildNodeSelect(cls, selectedId, nodes) {
@@ -705,11 +743,10 @@ function buildTypeSelect(selectedType, edge) {
     if (selectedType === '(custom)') {
         const opt = document.createElement('option');
         opt.value = '(custom)';
-        opt.textContent = '(custom — edit in DOT panel)';
+        opt.textContent = '(custom)';
         opt.selected = true;
         sel.appendChild(opt);
         sel.dataset.origAttribs = (edge && edge.attribs) ? edge.attribs : '';
-        sel.disabled = true;
     }
     return sel;
 }
@@ -719,7 +756,7 @@ let _newTypeTargetRow = null;
 
 function addConnectionRow(edge) {
     const defaultType = Object.keys(EDGE_ATTRIBS)[0] || '';
-    const typeName = edge ? findEdgeTypeName(edge.attribs) : defaultType;
+    const typeName = edge && edge.attribs !== undefined ? findEdgeTypeName(edge.attribs) : defaultType;
     const nodes = getAllNodeIds(textarea.value);
     const tbody = document.getElementById('conn-tbody');
 
@@ -795,14 +832,9 @@ function syncDotFromTable() {
         if (!from || !to) return;
         const fromStr = optionIdToDotRef(from);
         const toStr   = optionIdToDotRef(to);
-        let attribs = (type === '(custom)')
+        const attribs = wireAttribsFor(dot, (type === '(custom)')
             ? (typeEl.dataset.origAttribs || '')
-            : (EDGE_ATTRIBS[type] || '');
-        // dir/arrowhead/arrowtail are meaningless in an undirected graph and
-        // Graphviz ignores them there — strip them rather than emit noise.
-        if (op === '--') {
-            attribs = attribs.replace(/\b(?:dir|arrowhead|arrowtail)\s*=\s*\w+\s*;?/g, '').trim();
-        }
+            : (EDGE_ATTRIBS[type] || ''));
         edgeLines.push(`    ${fromStr} ${op} ${toStr} [${attribs}];`);
     });
 
@@ -873,9 +905,8 @@ async function loadWireTypes() {
         tr.append(tdName, tdColor, tdWidth, tdStyle, tdArrows, tdSort, tdActions);
         tbody.appendChild(tr);
     });
-    // r.dot_attribs is generated server-side from the same structured columns
-    // creatediagramfromcomponents() uses, so findEdgeTypeName()'s reverse match
-    // against a generated edge is exact by construction.
+    // r.dot_attribs is generated server-side, the same string
+    // creatediagramfromcomponents() writes.
     Object.keys(EDGE_ATTRIBS).forEach(k => delete EDGE_ATTRIBS[k]);
     rows.forEach(r => { EDGE_ATTRIBS[r.name] = r.dot_attribs; });
     return rows;
@@ -884,7 +915,10 @@ async function loadWireTypes() {
 // Refresh connection table when Wire Types modal closes
 $('#wireTypesModal').on('hidden.bs.modal', () => renderConnectionsTable());
 
+let _editingWireType = null; // its name before the edit
+
 function editWireType(row) {
+    _editingWireType = row ? row.name : null;
     document.getElementById('wt-id').value          = row ? row.id : '';
     document.getElementById('wt-name').value        = row ? row.name : '';
     document.getElementById('wt-color').value       = row ? row.stroke_color : '#000000';
@@ -924,7 +958,9 @@ async function saveWireType() {
     if (data.error) { errEl.textContent = data.error; errEl.style.display = ''; return; }
 
     cancelWireTypeEdit();
+    const restyle = id ? trackWires(_editingWireType) : null;
     await loadWireTypes(); // rebuilds EDGE_ATTRIBS
+    if (restyle) restyle(name);
 
     const targetRow = _newTypeTargetRow;
     _newTypeTargetRow = null;
@@ -938,10 +974,20 @@ async function saveWireType() {
 async function deleteWireType(id, name) {
     if (!confirm(`Delete wire type "${name}"?`)) return;
     const body = new URLSearchParams({ action: 'delete', id });
-    const res  = await fetch(DIAGRAMEDGE_JSON_URL, { method: 'POST', body });
-    const data = await res.json();
+    const post = async () => (await fetch(DIAGRAMEDGE_JSON_URL, { method: 'POST', body })).json();
+    let data = await post();
+    if (data.used_by) {
+        const n = data.used_by.length;
+        const list = data.used_by.slice(0, 15).join('\n') + (n > 15 ? `\n…and ${n - 15} more` : '');
+        if (!confirm(`"${name}" is used in the wiring diagram${n > 1 ? 's' : ''} of ${n} model${n > 1 ? 's' : ''}:\n\n${list}\n\n`
+                     + 'The wires will still be drawn the same way, but will be listed as custom. Delete it anyway?')) return;
+        body.set('confirmed', '1');
+        data = await post();
+    }
     if (data.error) { alert(data.error); return; }
+    const release = trackWires(name);
     await loadWireTypes();
+    release(null);
 }
 
 // Graphviz arrow type per arrow_start/arrow_end value — mirrors
@@ -1006,7 +1052,7 @@ $('#connectorsModal').on('hidden.bs.modal', () => {
         const nodeId = _addConnectorNodeId;
         _addConnectorNodeId = null;
         renderConnectionsTable();
-        addConnectionRow({ from: nodeId, to: '', attribs: '' });
+        addConnectionRow({ from: nodeId, to: '' });
     }
 });
 
