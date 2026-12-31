@@ -677,7 +677,8 @@ table>thead>tr>td {
         display: none;
     }
 
-    .no-print {
+    .no-print,
+    .row.fixed-bottom {
         display: none;
     }
 
@@ -925,13 +926,6 @@ td.battery-ownedcount {
     font-family: "Barlow", "Segoe UI", sans-serif;
 }
 
-.exp-toolbar {
-    display: flex;
-    gap: .5rem;
-    align-items: center;
-    margin: .5rem 0 1rem;
-}
-
 .exp-head {
     display: flex;
     align-items: flex-start;
@@ -1124,7 +1118,6 @@ dl.exp-kv dd {
     }
 
     body:has(.exp-sheet) .main-container { margin-top: 0; }
-    .exp-toolbar { display: none; }
     .exp-sec { margin-bottom: .5rem; }
 
     body:has(.exp-sheet) nav.navbar,
@@ -2131,7 +2124,6 @@ div.update-page { max-width: 1320px; margin: 0 auto 5rem; }
 .th-matrix-ticks tbody tr:hover td { background: #fafbfd; }
 .th-matrix-ticks .th-tick.th-tick { background: #d8efdb; color: #14591f; font-weight: 700; }
 
-.th-export-top { display: flex; justify-content: space-between; max-width: 1200px; }
 .th-check-col { min-width: 12rem; }
 .th-choice { display: flex; gap: 1.25rem; }
 .th-choice label { display: flex; align-items: center; gap: .4rem; min-height: 40px; margin: 0; }

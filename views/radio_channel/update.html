@@ -16,27 +16,21 @@
         <h2>Radio Channel</h2>
     </div>
 
-    <div class="row">
-        <div class="col-md-6">
-            {{=makeFormField(form, 'channel_num',   FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'name',           FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'frequency_mhz',  FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'channel_mode',   FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'skip',           FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'channel_comment', FormFieldType.STANDARD)}}
-        </div>
-        <div class="col-md-6">
-            {{=makeFormField(form, 'duplex',         FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'offset_mhz',     FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'tone_mode',      FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'ctcss_freq',     FormFieldType.STANDARD)}}
-            {{=makeFormField(form, 'dtcs_code',      FormFieldType.STANDARD)}}
-        </div>
-    </div>
+    {{=makeFormField(form, 'channel_num',   FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'name',           FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'frequency_mhz',  FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'channel_mode',   FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'skip',           FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'channel_comment', FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'duplex',         FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'offset_mhz',     FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'tone_mode',      FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'ctcss_freq',     FormFieldType.ROWS)}}
+    {{=makeFormField(form, 'dtcs_code',      FormFieldType.ROWS)}}
+</div>
 
-    <div class="row mt-3">
-        {{=makeFormField(form, 'submit', FormFieldType.STANDARD)}}
-    </div>
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=makeFormSubmitbutton(form)}}
 </div>
 
 {{=form.custom.end}}

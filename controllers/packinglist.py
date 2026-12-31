@@ -23,6 +23,12 @@ def select():
         paginate=200, orderby=db.model.modeltype | db.model.name
     )
 
+    # The grid's own button row becomes the bottom bar (absent when no models match).
+    for actions in models.elements('.web2py_table_selectable_actions'):
+        actions['_class'] = 'row bg-light fixed-bottom pl-5 p-2'
+        for button in actions.elements('input[type=submit]'):
+            button['_class'] = 'btn btn-primary'
+
     # Build JS checkbox injections (reversed so prependTo builds correct top-to-bottom order)
     _chk_tpl = (
         "$('<div style=\"display: inline-block; margin-right: 1rem;\">"
@@ -153,7 +159,7 @@ def update():
 
     form = SQLFORM(db.packingitems, request.args(0), upload=URL('default', 'download'), showid=False).process(
         message_onsuccess='Packing Item %s' % ('updated' if request.args else 'added'),
-        next=(URL('packingitems', 'allitems', extension="html"))
+        next=(URL('packinglist', 'listview', extension="html"))
     )
     disable_autocomplete(form)
 

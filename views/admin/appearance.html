@@ -6,6 +6,10 @@
 
 <form method="post" class="row">
     {{=form.hidden_fields()}}
+    <div class="row bg-light fixed-bottom pl-5 p-2">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="submit" class="btn btn-outline-secondary ml-2" name="reset" value="1">Reset to defaults</button>
+    </div>
     <div class="col-12 col-lg-5 mb-3">
         <div class="card">
             <div class="card-body">
@@ -22,8 +26,6 @@
                     <label for="ap_radius">Corner roundness: <output id="ap_radius_out" for="ap_radius">{{=values['radius']}}</output></label>
                     <input type="range" class="w-100" id="ap_radius" name="radius" min="0" max="{{=THEME_RADIUS_MAX}}" value="{{=values['radius']}}">
                 </div>
-                <button type="submit" class="btn btn-primary">Save</button>
-                <button type="submit" class="btn btn-outline-secondary" name="reset" value="1">Reset to defaults</button>
             </div>
         </div>
         <p class="text-muted mt-3">The page changes as you pick. Nothing is kept until you save. Text on the header and buttons switches between light and dark to stay readable. Model state colours are not changed here.</p>

@@ -16,15 +16,11 @@
         <h2>Edit Relationship Notes</h2>
     </div>
 
-    <div class="row">
-        <div class="col-md-6">
-            {{=makeFormField(form, 'notes',  FormFieldType.STANDARD)}}
-        </div>
-    </div>
+    {{=makeFormField(form, 'notes',  FormFieldType.ROWS)}}
+</div>
 
-    <div class="row mt-3">
-        {{=makeFormField(form, 'submit', FormFieldType.STANDARD)}}
-    </div>
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=makeFormSubmitbutton(form)}}
 </div>
 
 {{=form.custom.end}}

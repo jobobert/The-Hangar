@@ -53,18 +53,6 @@
 
   {{pass}}
 
-  <div class="row mt-4 mb-5">
-    <div class="col-12">
-      <a class="btn btn-secondary mr-2" href="{{=cancel_url}}">Cancel</a>
-      {{=form}}
-    </div>
-  </div>
+  {{=form_save_bar(form, A('Cancel', _href=cancel_url, _class='btn btn-outline-secondary ml-2'))}}
 
 </div>
-
-<style>
-  /* The confirm form carries only a submit button; keep it inline with Cancel. */
-  #confirm_delete { display: inline-block; }
-  #confirm_delete .form-group,
-  #confirm_delete div { margin: 0; padding: 0; }
-</style>

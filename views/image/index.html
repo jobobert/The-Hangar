@@ -5,7 +5,6 @@
         <h2>{{=controller_icon('image', 48)}} Images</h2>
     </div>
     <div class="col-12 col-sm-auto">
-        <a class="btn btn-primary d-inline-block" href="{{=URL('image','update')}}">Add New</a>
         <ul id="img-filter" class="img-filter d-inline-block">
             {{=form.custom.begin}}
             <li>{{=form.custom.widget.text}}</li>
@@ -31,6 +30,10 @@
                 </div>
             </div>
             {{pass}}
+</div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=newButton('image', 'update', '')}}
 </div>
 
 <script>

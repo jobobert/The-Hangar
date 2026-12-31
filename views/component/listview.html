@@ -73,6 +73,10 @@
 <p class="text-muted">Choose the Component Type Above...</p>
 {{pass}}
 
+<div class="row bg-light fixed-bottom pl-5 p-2">
+    {{=newButton('component', 'update', '')}}
+</div>
+
 {{block page_js}}
 <script src="{{=URL('static','js/jquery.dataTables.min.js')}}"></script>
 <script src="{{=URL('static','js/dataTables.bootstrap4.min.js')}}"></script>

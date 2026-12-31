@@ -50,6 +50,23 @@ def makeFormDeleteButton(form):
     else:
         return ''
 
+def save_bar(*buttons):
+    """The fixed bar along the bottom of a page that holds its main buttons."""
+    return DIV(*buttons, _class='row bg-light fixed-bottom pl-5 p-2')
+
+def form_save_bar(form, *extra):
+    """Move a default-rendered SQLFORM's Submit and Delete into the bottom bar.
+
+    For pages that print a whole form at once ({{=form}}). Pages laid out field
+    by field put makeFormSubmitbutton/makeFormDeleteButton in the bar themselves.
+    """
+    if not isinstance(form, SQLFORM) or not form.custom.submit:
+        return form
+    form.elements('#submit_record__row', replace=None)
+    form.elements('#delete_record__row', replace=None)
+    form.append(save_bar(makeFormSubmitbutton(form), makeFormDeleteButton(form), *extra))
+    return form
+
 def disable_autocomplete(form):
     for s in form.elements('input', _type='text'):
         s['_autocomplete'] = 'off'

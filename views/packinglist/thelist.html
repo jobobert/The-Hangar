@@ -3,11 +3,6 @@
 
 <div class="exp-sheet">
 
-    <div class="exp-toolbar no-print">
-        <a class="btn btn-sm btn-outline-secondary" href="{{=URL('packinglist', 'select')}}">&larr; Choose models</a>
-        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Print</button>
-    </div>
-
     <div class="exp-head">
         <h1 class="exp-title">Packing list</h1>
         <div class="exp-sub">{{=request.now.strftime('%Y-%m-%d')}}</div>
@@ -117,4 +112,9 @@
         {{=LOAD('model','renderpackinglistcard.load', args=id, ajax_trap=True, content=DIV(IMG(_src=URL('static', 'images/waiting.gif'))))}}
         {{pass}}
     </div>
+</div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2 no-print">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-secondary ml-2" href="{{=URL('packinglist', 'select')}}">&larr; Choose models</a>
 </div>

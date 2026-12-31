@@ -3,12 +3,6 @@
 
 <div class="exp-sheet">
 
-    <div class="exp-toolbar no-print">
-        <a class="btn btn-sm btn-outline-secondary" href="{{=URL('model', 'index', args=[model.id])}}">&larr; Back to model</a>
-        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Print</button>
-        <a class="btn btn-sm btn-link" href="{{=URL('admin', 'export_config')}}">Export settings</a>
-    </div>
-
     <div class="exp-head">
         <div class="exp-head-text">
             <h1 class="exp-title">{{=model.name}}</h1>
@@ -37,4 +31,10 @@
     {{pass}}
 
     <footer class="exp-foot">{{=model.name}} &middot; printed {{=request.now.strftime('%Y-%m-%d')}} &middot; The Hangar</footer>
+</div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2 no-print">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-secondary ml-2" href="{{=URL('model', 'index', args=[model.id])}}">&larr; Back to model</a>
+    <a class="btn btn-link ml-2" href="{{=URL('admin', 'export_config')}}">Export settings</a>
 </div>

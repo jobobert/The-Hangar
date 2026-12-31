@@ -17,8 +17,10 @@
                 {{pass}}
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Next</button>
-        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        <div class="row bg-light fixed-bottom pl-5 p-2">
+            <button type="submit" class="btn btn-primary">Next</button>
+            <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        </div>
     </form>
 
     {{elif phase == 2:}}
@@ -64,16 +66,20 @@
             </tbody>
         </table>
         </div>
-        <button type="submit" class="btn btn-primary">Confirm Change</button>
-        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        <div class="row bg-light fixed-bottom pl-5 p-2">
+            <button type="submit" class="btn btn-primary">Confirm Change</button>
+            <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        </div>
     </form>
     {{else:}}
     <p class="text-muted">This model has no linked switch assignments to remap.</p>
     <form method="post" action="{{=URL('switch', 'change_transmitter', args=[model_id])}}">
         <input type="hidden" name="new_transmitter_id" value="{{=new_transmitter_id}}">
         <input type="hidden" name="confirm" value="1">
-        <button type="submit" class="btn btn-primary">Confirm Change</button>
-        <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        <div class="row bg-light fixed-bottom pl-5 p-2">
+            <button type="submit" class="btn btn-primary">Confirm Change</button>
+            <a href="{{=URL('model', 'index', args=[model_id], extension='html')}}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        </div>
     </form>
     {{pass}}
     {{pass}}

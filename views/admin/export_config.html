@@ -13,10 +13,8 @@
 
 {{=form.custom.begin}}
 
-<div class="mb-3 th-export-top">
+<div class="mb-3">
     <a href="{{=URL('admin', 'index')}}" class="btn btn-sm btn-outline-secondary">&larr; Admin</a>
-    <button type="submit" name="reset" value="1" class="btn btn-sm btn-outline-danger"
-            onclick="return confirm('Reset every export section to its defaults?');">Reset to defaults</button>
 </div>
 
 {{for s in sections:}}
@@ -69,6 +67,8 @@
 <div class="mb-5"></div>
 <div class="row bg-light fixed-bottom pl-5 p-2">
     <button type="submit" class="btn btn-primary">Save</button>
+    <button type="submit" name="reset" value="1" class="btn btn-outline-danger ml-2"
+            onclick="return confirm('Reset every export section to its defaults?');">Reset to defaults</button>
 </div>
 
 {{=form.custom.end}}

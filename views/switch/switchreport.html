@@ -14,9 +14,6 @@
     <div class="col">
         <h2>{{=controller_icon('switch', 40)}} Switch Report</h2>
     </div>
-    <div class="col-auto align-self-center no-print">
-        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print</button>
-    </div>
 </div>
 
 {{# Filter form }}
@@ -78,3 +75,7 @@
     </table>
 </div>
 {{pass}}
+
+<div class="row bg-light fixed-bottom pl-5 p-2 no-print">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+</div>

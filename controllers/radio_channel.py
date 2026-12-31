@@ -40,7 +40,10 @@ def update():
         session.flash = 'Invalid channel ID'
         redirect(URL('default', 'index'))
 
-    form = SQLFORM(db.radio_channel, ch_id, showid=False).process()
+    # The page does not show 'model', and SQLFORM saves a missing input as blank,
+    # which would detach the channel from its model.
+    form = SQLFORM(db.radio_channel, ch_id, showid=False,
+                   fields=[f for f in db.radio_channel.fields if f not in ('id', 'model')]).process()
     if form.accepted:
         model_id = db.radio_channel(form.vars.id).model
         redirect(URL('model', 'index', args=model_id, extension='html'))

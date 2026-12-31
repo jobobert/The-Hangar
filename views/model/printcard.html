@@ -2,9 +2,10 @@
 {{block head}}{{include '_sheet_page.html'}}{{end}}
 
 <div class="exp-sheet">
-    <div class="exp-toolbar no-print">
-        <a class="btn btn-sm btn-outline-secondary" href="{{=URL('model', 'index', args=[model_id])}}">&larr; Back to model</a>
-        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">Print</button>
-    </div>
     {{=LOAD('model','renderpackinglistcard.load', args=model_id, ajax_trap=True, content=DIV(IMG(_src=URL('static', 'images/waiting.gif'))))}}
+</div>
+
+<div class="row bg-light fixed-bottom pl-5 p-2 no-print">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-secondary ml-2" href="{{=URL('model', 'index', args=[model_id])}}">&larr; Back to model</a>
 </div>
