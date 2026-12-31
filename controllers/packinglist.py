@@ -23,8 +23,9 @@ def select():
         paginate=200, orderby=db.model.modeltype | db.model.name
     )
 
-    # The grid's own button row becomes the bottom bar (absent when no models match).
-    for actions in models.elements('.web2py_table_selectable_actions'):
+    # The grid's own button row becomes the bottom bar. Only the list has one; the
+    # grid's View page holds MARKMIN objects, which elements() cannot search.
+    for actions in models.elements('.web2py_table_selectable_actions') if 'view' not in request.args else []:
         actions['_class'] = 'row bg-light fixed-bottom pl-5 p-2'
         for button in actions.elements('input[type=submit]'):
             button['_class'] = 'btn btn-primary'
